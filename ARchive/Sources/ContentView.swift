@@ -13,7 +13,7 @@ struct ContentView: View {
             Image(systemName: "globe")
                 .imageScale(.large)
                 .foregroundStyle(.tint)
-            Text("으아아아")
+            Text("hello")
                 .font(.SFProText.semibold.font(size: 30))
         }
         .padding()
