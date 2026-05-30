@@ -28,6 +28,7 @@ struct LibraryView: View {
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .foregroundStyle(.white)
+                    .padding(.top,30)
                     .padding(.bottom,30)
                 //MARK: 1.2 상단 카테고리 탭
                 HStack(spacing:30){
@@ -38,7 +39,7 @@ struct LibraryView: View {
                         Rectangle()
                             .fill(!isPhotoTab ? Color.white : Color.clear)
                             .frame(width: 100, height: 2)
-                    }
+                    }.onTapGesture {switchTab(toPhoto: false)}
                     VStack(spacing: 8){
                         Text("사진")
                             .font(.title3.bold())
@@ -46,7 +47,7 @@ struct LibraryView: View {
                         Rectangle()
                             .fill(!isPhotoTab ? Color.clear : Color.white)
                             .frame(width: 60, height: 2)
-                    }
+                    }.onTapGesture {switchTab(toPhoto: true)}
                 }
                 .padding(.bottom, 20)
                 .padding(.trailing,200)
@@ -55,49 +56,66 @@ struct LibraryView: View {
                     .padding(.bottom,100)
                 Spacer()
                 //MARK: 1.4 컨텐츠
-                VStack(spacing: 10){
-                    Text("내용요약이요")
-                        .font(.largeTitle.bold())
-                        .foregroundStyle(.white)
-                    Text("2026.05.30")
-                        .font(.title3)
-                        .foregroundStyle(.gray)
-                    Spacer()
-                    Image(systemName: "chevron.up.2")
-                        .font(.title2)
-                        .foregroundStyle(.white)
-                    
-                    
-                    ZStack(alignment: .bottom){
-                        HStack(spacing: 10) {
-                            ForEach(0..<33) { i in
-                                Rectangle()
-                                    .fill(Color.gray.opacity(0.6))
-                                    .frame(width: 2, height: 60)
-                            }
+                GeometryReader{ geo in
+                    VStack(spacing: 10){
+                        //내용
+                        VStack(spacing: 10){
+                            Text("내용요약이요")
+                                .font(.largeTitle.bold())
+                                .foregroundStyle(.white)
+                            Text("2026.05.30")
+                                .font(.title3)
+                                .foregroundStyle(.gray)
                         }
-                        ZStack{
-                            if !isPhotoTab{
-                                RoundedRectangle(cornerRadius: 20)
-                                    .fill(.yellow)
-                            }else{
-                                RoundedRectangle(cornerRadius: 20)
-                                    .fill(.yellow)
-                                    .overlay(
-                                        Image(systemName: "cat.fill")
-                                            .resizable()
-                                            .scaledToFit()
-                                            .foregroundColor(.white)
-                                            .padding(30)
-                                    )
-                            }
+                        .offset(
+                            x: !isPhotoTab ? 0 : -60,
+                            y: !isPhotoTab ? 0 : +100
+                        )
+                        Spacer()
+                        if !isPhotoTab{
+                            Image(systemName: "chevron.up.2")
+                                .font(.title2)
+                                .foregroundStyle(.white)
                         }
-                        .frame(width:120,height:120)
+                        //눈금
+                        ZStack(alignment: .bottom){
+                            HStack(spacing: 10) {
+                                ForEach(0..<40) { i in
+                                    Rectangle()
+                                        .fill(Color.gray.opacity(0.6))
+                                        .frame(width: 2, height: 60)
+                                }
+                            }.frame(width:geo.size.width)
+                            //포스트잇
+                            ZStack{
+                                if !isPhotoTab{
+                                    RoundedRectangle(cornerRadius: 20)
+                                        .fill(.yellow)
+                                }else{
+                                    RoundedRectangle(cornerRadius: 20)
+                                        .fill(.yellow)
+                                        .overlay(
+                                            Image(systemName: "cat.fill")
+                                                .resizable()
+                                                .scaledToFit()
+                                                .foregroundColor(.white)
+                                                .padding(30)
+                                        )
+                                }
+                            }
+                            .frame(width:130,height:130)
+                            .rotationEffect(.degrees(isPhotoTab ? 90 : 0))
+                        }
+                        .frame(width: geo.size.width)
+                        .rotationEffect(.degrees(isPhotoTab ? -90 : 0))
+                        .offset(
+                            x: isPhotoTab ? (geo.size.width/2)-40 : 0,
+                            y: isPhotoTab ? (geo.size.height/2)-300 : (geo.size.height/2)-200
+                        )
                     }
+                    .frame(maxWidth: .infinity,alignment: .center)
+                    .padding(.bottom,60)
                 }
-                .frame(maxWidth: .infinity,alignment: .center)
-                .padding(.bottom,60)
-                
                 //MARK: 1.5하단 네비게이션 탭바 자리
                 RoundedRectangle(cornerRadius: 30)
                     .frame(width:170,height:70)
@@ -108,7 +126,12 @@ struct LibraryView: View {
             .padding(.trailing, 16)
         }
     }
-
+    //애니메이션 함수
+    private func switchTab(toPhoto: Bool){
+        withAnimation(.spring(response: 0.75,dampingFraction:0.9,blendDuration:0.9)){
+            isPhotoTab = toPhoto
+        }
+    }
 }
 
 //MARK: 2. 커스텀 부분
