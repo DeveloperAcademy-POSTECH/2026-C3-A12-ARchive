@@ -1,0 +1,65 @@
+//
+//  Polaroid.swift
+//  ARchive
+//
+//  Created by JENNA on 5/30/26.
+//
+
+import SwiftUI
+
+struct Polaroid: View {
+    
+    @State private var inputText: String = ""
+    var body: some View {
+        VStack {
+            HStack {
+                //TODO: 시스템 날짜 연동
+                Text("26.05.30(토)")
+                    .font(.SFProText.regular.font(size: 15))
+                    .foregroundColor(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
+                
+                Spacer()
+                
+                //TODO: 작성자 연동
+                Text("제나낭")
+                    .font(.SFProText.regular.font(size: 15))
+                    .foregroundColor(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
+            }
+            
+            //TODO: 사진
+            Rectangle()
+                .foregroundStyle(.clear)
+                .frame(width: 260, height: 260)
+                .background(.gray.opacity(0.3))
+            
+            Spacer()
+            
+            // TODO: 한 줄 텍스트 제한 적용
+            TextField("내용을 입력하세요", text: $inputText)
+                .font(.SFProText.semibold.font(size: 20))
+                .foregroundColor(.black)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            
+            Spacer()
+            
+            // TODO: 글자 수 보이게
+            Text("15/15")
+                .font(.SFProText.regular.font(size: 11))
+                .kerning(0.06)
+                .foregroundColor(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.5))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            
+
+            
+        }
+        .padding(.horizontal, 24)
+        .padding(.vertical, 16)
+        .frame(width: 300, height: 420, alignment: .center)
+        .background(.white)
+        .cornerRadius(10)
+    }
+}
+
+#Preview {
+    Polaroid()
+}
