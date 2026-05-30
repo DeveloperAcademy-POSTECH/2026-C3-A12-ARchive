@@ -13,50 +13,102 @@ enum LibraryType{
 }
 //MARK: 1. LibraryView
 struct LibraryView: View {
-    @State private var selectedType: LibraryType = .postIt
     @State private var searchKeyword = ""
-    let sampleData = ARtext.sample
+    //애니메이션
+    @State private var isPhotoTab = false
+    
+    
     var body: some View {
-        ZStack{
+        ZStack(alignment: .top){
             Color.black
                 .ignoresSafeArea(edges: .all)
             VStack(alignment: .leading, spacing:0){
-                //Title (라이브러리)
+                //MARK: 1.1 타이틀
                 Text("라이브러리")
                     .font(.largeTitle)
                     .fontWeight(.bold)
                     .foregroundStyle(.white)
                     .padding(.bottom,30)
-                //상단 카테고리 탭
-                HStack{
-                    TypeButton(
-                        title: "포스트잇",
-                        isSelected: selectedType == .postIt
-                    ){selectedType = .postIt}
-                    
-                    TypeButton(
-                        title: "사진",
-                        isSelected: selectedType == .photo
-                    ){selectedType = .photo}
+                //MARK: 1.2 상단 카테고리 탭
+                HStack(spacing:30){
+                    VStack(spacing: 8){
+                        Text("포스트잇")
+                            .font(.title3.bold())
+                            .foregroundStyle(!isPhotoTab ? .white : .gray)
+                        Rectangle()
+                            .fill(!isPhotoTab ? Color.white : Color.clear)
+                            .frame(width: 100, height: 2)
+                    }
+                    VStack(spacing: 8){
+                        Text("사진")
+                            .font(.title3.bold())
+                            .foregroundStyle(!isPhotoTab ? .white : .gray)
+                        Rectangle()
+                            .fill(!isPhotoTab ? Color.clear : Color.white)
+                            .frame(width: 60, height: 2)
+                    }
                 }
                 .padding(.bottom, 20)
                 .padding(.trailing,200)
-                //서치바
+                //MARK: 1.3 서치바
                 SearchBar(searchText: $searchKeyword)
+                    .padding(.bottom,100)
                 Spacer()
-                //컨텐츠
-                ARtextView(sampleContent: sampleData)
-                    .frame(maxWidth: .infinity,alignment: .center)
+                //MARK: 1.4 컨텐츠
+                VStack(spacing: 10){
+                    Text("내용요약이요")
+                        .font(.largeTitle.bold())
+                        .foregroundStyle(.white)
+                    Text("2026.05.30")
+                        .font(.title3)
+                        .foregroundStyle(.gray)
+                    Spacer()
+                    Image(systemName: "chevron.up.2")
+                        .font(.title2)
+                        .foregroundStyle(.white)
                     
-                //하단 네비게이션 탭바
+                    
+                    ZStack(alignment: .bottom){
+                        HStack(spacing: 10) {
+                            ForEach(0..<33) { i in
+                                Rectangle()
+                                    .fill(Color.gray.opacity(0.6))
+                                    .frame(width: 2, height: 60)
+                            }
+                        }
+                        ZStack{
+                            if !isPhotoTab{
+                                RoundedRectangle(cornerRadius: 20)
+                                    .fill(.yellow)
+                            }else{
+                                RoundedRectangle(cornerRadius: 20)
+                                    .fill(.yellow)
+                                    .overlay(
+                                        Image(systemName: "cat.fill")
+                                            .resizable()
+                                            .scaledToFit()
+                                            .foregroundColor(.white)
+                                            .padding(30)
+                                    )
+                            }
+                        }
+                        .frame(width:120,height:120)
+                    }
+                }
+                .frame(maxWidth: .infinity,alignment: .center)
+                .padding(.bottom,60)
                 
-            }
+                //MARK: 1.5하단 네비게이션 탭바 자리
+                RoundedRectangle(cornerRadius: 30)
+                    .frame(width:170,height:70)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity,alignment: .center)
+            } //vstack end
             .padding(.leading, 16)
             .padding(.trailing, 16)
-            .padding(.top,30)
-            .padding(.bottom,80)
         }
     }
+
 }
 
 //MARK: 2. 커스텀 부분
@@ -113,62 +165,6 @@ struct SearchBar: View{
                 .fill(.gray.opacity(0.5))
         }
     }
-}
-
-struct ARtextView: View{
-    let sampleContent: ARtext
-    var body: some View{
-        VStack(spacing:130){
-            PreviewContentView(sampleContent: sampleContent)
-            PreviewPostItView(sampleContent: sampleContent)
-        }
-    }
-}
-struct PreviewContentView: View{
-    let sampleContent: ARtext
-    var body: some View{
-        VStack{
-            Text(sampleContent.content)
-                .font(.title2)
-                .foregroundStyle(.white)
-                .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 10)
-                .padding(.vertical, 10)
-            HStack{
-                Text(sampleContent.date, format: .dateTime.year().month().day())
-                    .font(.headline)
-                    .foregroundStyle(Color(.secondaryLabel))
-                Text(sampleContent.author)
-                    .font(.caption)
-                    .foregroundStyle(Color(.secondaryLabel))
-            }
-        }
-    }
-}
-
-struct PreviewPostItView: View{
-    let sampleContent: ARtext
-    var body: some View{
-        RoundedRectangle(cornerRadius: 12, style: .continuous)
-            .fill(sampleContent.postItColor)
-            .frame(width:120, height: 120)
-            .accessibilityLabel(sampleContent.content)
-    }
-}
-//MARK: 3. 프리뷰용 샘플 데이터
-
-struct ARtext: Identifiable{
-    let id = UUID()
-    let content: String
-    let author:String
-    let date: Date
-    let postItColor: Color
-    
-}
-
-extension ARtext{
-    static let sample = ARtext(content: "포스트잇 내용입니다 포스트잇 내용", author: "", date: .now, postItColor: .yellow)
 }
 
 
