@@ -55,7 +55,7 @@ struct Polaroid: View {
         .padding(.horizontal, 24)
         .padding(.vertical, 16)
         .frame(width: 300, height: 420, alignment: .center)
-        .background(.white)
+        .background(.yellow.opacity(0.1))
         .cornerRadius(10)
     }
 }

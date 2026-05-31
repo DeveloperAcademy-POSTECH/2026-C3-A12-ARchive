@@ -8,8 +8,9 @@
 import SwiftUI
 
 struct PostIt: View {
-    
-    @State private var contentText: String = ""
+
+    @Binding var contentText: String
+    var backgroundColor: Color
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -48,11 +49,11 @@ struct PostIt: View {
         }
         .padding(24)
         .frame(width: 300, height: 300, alignment: .leading)
-        .background(Color(red: 1, green: 0.93, blue: 0.18))
+        .background(backgroundColor)
         .cornerRadius(18)
     }
 }
 
-#Preview {
-    PostIt()
-}
+//#Preview {
+//    PostIt()
+//}
