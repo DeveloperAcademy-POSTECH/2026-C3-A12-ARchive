@@ -15,7 +15,13 @@ enum LibraryType{
 struct LibraryView: View {
     @State private var searchKeyword = ""
     //애니메이션
-    @State private var isPhotoTab = false
+    @State private var isPhotoTab = false //true:photo, false:postIt
+    @State private var isBigPostIt = false
+    @State private var postItText = ""
+    //for marchedGeomeryEffect
+    @Namespace private var animation
+    //for keyboard
+    @FocusState private var isInputActive: Bool
     
     
     var body: some View {
@@ -89,8 +95,18 @@ struct LibraryView: View {
                             //포스트잇
                             ZStack{
                                 if !isPhotoTab{
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .fill(.yellow)
+                                    if !isBigPostIt{
+                                        RoundedRectangle(cornerRadius: 20)
+                                            .fill(.yellow)
+                                            .matchedGeometryEffect(id: "postIt", in: animation)
+                                            .onTapGesture {
+                                                withAnimation(.spring(response:0.6, dampingFraction: 0.9, blendDuration: 0.75)){
+                                                    isBigPostIt=true
+                                                }
+                                            }
+                                    }else{
+                                        Color.clear
+                                    }
                                 }else{
                                     RoundedRectangle(cornerRadius: 20)
                                         .fill(.yellow)
@@ -122,14 +138,173 @@ struct LibraryView: View {
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity,alignment: .center)
             } //vstack end
-            .padding(.leading, 16)
-            .padding(.trailing, 16)
+            .padding(.horizontal,16)
+            if isBigPostIt{
+                EditPostItView(
+                    isBigPostIt: $isBigPostIt, text: $postItText, animation: animation
+                ).transition(.identity)
+            }
         }
     }
     //애니메이션 함수
     private func switchTab(toPhoto: Bool){
         withAnimation(.spring(response: 0.75,dampingFraction:0.9,blendDuration:0.9)){
             isPhotoTab = toPhoto
+        }
+    }
+}
+/*
+ Color.black
+     .ignoresSafeArea()
+     .onTapGesture {
+         isInputActive=false
+         withAnimation(.spring(response: 0.75,dampingFraction:0.9,blendDuration:0.75)){
+             isBigPostIt=false
+         }
+     }
+ VStack{
+     Spacer()
+     ZStack(alignment: .topLeading){
+         RoundedRectangle(cornerRadius: 20)
+             .fill(.yellow)
+             .matchedGeometryEffect(id: "postIt", in: animation)
+         TextEditor(text: $postItText)
+             .font(.title2.bold())
+             .foregroundStyle(.black)
+             .padding(20)
+             .scrollContentBackground(.hidden)
+             .focused($isInputActive)
+     }.frame(width: 320, height: 320)
+         .offset(y: isInputActive ? -50:0)
+         .animation(.spring(),value: isInputActive)
+         .onTapGesture {
+             isInputActive=true
+         }
+     Spacer()
+     Spacer()
+ }
+ .transition(.identity)
+ */
+
+struct EditPostItView: View {
+    @State private var isEditing = false
+    @FocusState private var isInputActive: Bool
+    @Binding var isBigPostIt: Bool
+    @Binding var text: String
+    
+    // 부모뷰의 네임스페이스를 전달받는 변수
+    var animation: Namespace.ID
+    
+    var body: some View {
+        ZStack(alignment: .top) {
+            // [Layer 1] 배경 레이어
+            Color.black
+                .ignoresSafeArea()
+                .onTapGesture {
+                    closeView()
+                }
+            
+            // [Layer 2] 포스트잇 본문 레이어
+            VStack(spacing: 0) {
+                Spacer()
+                
+                ZStack(alignment: .top) {
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(Color.yellow)
+                        .matchedGeometryEffect(id: "postIt", in: animation)
+                        .shadow(radius: 20)
+                        .onTapGesture {
+                            isEditing = true
+                            isInputActive = true
+                        }
+                    
+                    if isEditing {
+                        TextEditor(text: $text)
+                            .font(.title2.bold())
+                            .foregroundColor(.black)
+                            .padding(20)
+                            .scrollContentBackground(.hidden)
+                            .focused($isInputActive)
+                    } else {
+                        Text(text)
+                            .font(.title2.bold())
+                            .foregroundColor(.black)
+                            .padding(28)
+                    }
+                }
+                .frame(width: 320, height: 350)
+                .offset(y: isInputActive ? -50 : 0)
+                .animation(.spring(), value: isInputActive)
+                
+                Spacer()
+                Spacer()
+            }
+            HStack {
+                // 뒤로가기 버튼
+                Button(action: { closeView() }) {
+                    Image(systemName: "chevron.left")
+                        .font(.body.weight(.semibold))
+                }
+                .buttonStyle(.bordered)
+                .buttonBorderShape(.circle)
+                .tint(.gray)
+                
+                Spacer()
+                
+                // 타이틀
+                VStack {
+                    Text("기록수정")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                }
+                
+                Spacer()
+                
+                // 우측 버튼들
+                if isEditing {
+                    Button("완료") {
+                        isEditing = false
+                        isInputActive = false
+                    }
+                    .font(.headline)
+                    .buttonStyle(.borderedProminent)
+                    .tint(.blue)
+                    .buttonBorderShape(.capsule)
+                } else {
+                    Menu {
+                        Button {
+                            isEditing = true
+                            isInputActive = true
+                        } label: {
+                            Label("수정하기", systemImage: "pencil")
+                        }
+                        Button(role: .destructive) {
+                            // 삭제 로직
+                            closeView()
+                        } label: {
+                            Label("삭제하기", systemImage: "trash")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.body.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .buttonBorderShape(.circle)
+                    .tint(.gray)
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .zIndex(1)
+            
+        }
+    }
+    
+    private func closeView() {
+        isEditing = false
+        isInputActive = false
+        withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 0)) {
+            isBigPostIt = false
         }
     }
 }
