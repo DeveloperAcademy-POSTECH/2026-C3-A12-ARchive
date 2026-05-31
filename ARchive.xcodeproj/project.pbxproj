@@ -99,11 +99,12 @@
 				};
 			};
 			buildConfigurationList = 632633BC2FC81EF800E8E91A /* Build configuration list for PBXProject "ARchive" */;
-			developmentRegion = en;
+			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				ko,
 			);
 			mainGroup = 632633B82FC81EF800E8E91A;
 			minimizedProjectReferenceProxies = 1;
