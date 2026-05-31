@@ -14,23 +14,59 @@ struct ARSceneView: View {
     @State private var showMesh: Bool = false
     
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack {
             ARViewContainer(isMeshVisible: showMesh)
                 .ignoresSafeArea()
             
-            Button(action: {
-                showMesh.toggle()
-            }) {
-                Text(showMesh ? "Mesh OFF" : "Mesh ON")
-                    .font(.headline)
+            VStack {
+                HStack {
+                    Spacer()
+                    Button(action: {
+                        withAnimation {
+                            showMesh.toggle()
+                        }
+                    }) {
+                        Text(showMesh ? "Mesh OFF" : "Mesh ON")
+                            .font(.headline)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
+                            .foregroundColor(.white)
+                            .cornerRadius(20)
+                            .shadow(radius: 5)
+                    }
                     .padding()
-                    .frame(width: 140)
-                    .background(showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
-                    .foregroundColor(.white)
-                    .cornerRadius(20)
-                    .shadow(radius: 5)
+                }
+                
+                Spacer()
+                
+                if showMesh {
+                    VStack(spacing: 20) {
+                        VStack(spacing: 8) {
+                            Image(systemName: "hand.tap")
+                                .font(.system(size: 36))
+                            Text("원하는 위치에\n드래그해주세요")
+                                .font(.title3).bold()
+                                .multilineTextAlignment(.center)
+                        }
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
+                        
+                        StickyNoteThumbnailView()
+                            .gesture(
+                                DragGesture()
+                                    .onChanged { value in
+                                        // TODO: 드래그할 때 포스트잇이 손가락을 따라다니는 애니메이션
+                                    }
+                                    .onEnded { value in
+                                        // TODO: 드래그가 끝나면 화면 좌표를 통해 AR 공간에 3D StickyNoteEntity를 생성
+                                    }
+                            )
+                    }
+                    .padding(.bottom, 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
-            .padding(.bottom, 40)
         }
     }
 }
@@ -45,79 +81,6 @@ struct ARMeshView: View {
             .navigationBarTitleDisplayMode(.inline)
     }
 }
-
-// MARK: RealityKit과 ARKit을 연결하는 틀 (LiDAR 전용)
-struct ARViewContainer: UIViewRepresentable {
-    let isMeshVisible: Bool
-    
-    class Coordinator: NSObject, ARCoachingOverlayViewDelegate {
-        func coachingOverlayViewDidDeactivate(_ coachingOverlayView: ARCoachingOverlayView) {
-            print("공간 인식 완료 -> 코칭 뷰 종료")
-        }
-    }
-    
-    func makeCoordinator() -> Coordinator {
-        return Coordinator()
-    }
-    
-    func makeUIView(context: Context) -> ARView {
-        let arView = ARView(frame: .zero)
-        arView.automaticallyConfigureSession = false
-        runARSession(on: arView)
-        updateDebugOptions(on: arView)
-        
-        setupCoachingOverlay(for: arView, context: context)
-        return arView
-    }
-    
-    func updateUIView(_ arView: ARView, context: Context) {
-        updateDebugOptions(on: arView)
-    }
-    
-    private func runARSession(on arView: ARView) {
-        let configuration = ARWorldTrackingConfiguration()
-        
-        // 바닥과 벽면 평면 감지 활성화
-        configuration.planeDetection = [.horizontal, .vertical]
-        
-        // Pro 기기용 Scene Reconstruction 및 디버그 옵션 적용 (LiDAR)
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-            configuration.sceneReconstruction = .mesh
-        }
-        
-        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
-        arView.session.run(configuration, options: runOptions)
-    }
-    
-    private func updateDebugOptions(on arView: ARView) {
-        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
-            if isMeshVisible {
-                arView.debugOptions.insert(.showSceneUnderstanding)
-            } else {
-                arView.debugOptions.remove(.showSceneUnderstanding)
-            }
-        }
-    }
-    
-    private func setupCoachingOverlay(for arView: ARView, context: Context) {
-        let coachingOverlay = ARCoachingOverlayView()
-        
-        coachingOverlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        
-        // TODO: 어떤 걸 인식할 때까지 코칭뷰를 띄워야할까?
-        // [.anyPlane, .tracking, .horizontalPlane, .verticalPlane, .geoTracking]
-        coachingOverlay.goal = .anyPlane
-        coachingOverlay.session = arView.session
-        
-        coachingOverlay.delegate = context.coordinator
-        
-        arView.addSubview(coachingOverlay)
-        
-        // TODO: 빼야함..?ㅜ
-        coachingOverlay.setActive(true, animated: true)
-    }
-}
-
 
 #Preview {
     ARSceneView()
