@@ -10,6 +10,8 @@ import SwiftUI
 struct Polaroid: View {
     
     @State private var inputText: String = ""
+    @State private var showGallery: Bool = false
+    
     var body: some View {
         VStack {
             HStack {
@@ -31,6 +33,9 @@ struct Polaroid: View {
                 .foregroundStyle(.clear)
                 .frame(width: 260, height: 260)
                 .background(.gray.opacity(0.3))
+                .onTapGesture {
+                    showGallery.toggle()
+                }
             
             Spacer()
             
@@ -57,7 +62,12 @@ struct Polaroid: View {
         .frame(width: 300, height: 420, alignment: .center)
         .background(.yellow.opacity(0.1))
         .cornerRadius(10)
+        .sheet(isPresented: $showGallery) {
+                // 스위치가 true가 되면 제나님이 만든 갤러리 화면을 아래서 위로 올립니다!
+                PolaroidGalleryView()
+        }
     }
+    
 }
 
 #Preview {
