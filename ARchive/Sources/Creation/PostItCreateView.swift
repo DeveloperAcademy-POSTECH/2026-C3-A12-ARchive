@@ -10,14 +10,36 @@ import SwiftUI
 struct PostItCreateView: View {
     
     @State private var contentText: String = ""
-    @State private var selectedColor: Color = Color(red: 1.0, green: 0.95, blue: 0.6)
+    @State private var selectedColor: PostItColor = .yellow
     
-    let presetColors: [Color] = [
-            Color(red: 1.0, green: 0.95, blue: 0.6),  // 노랑
-            Color(red: 1.0, green: 0.85, blue: 0.88), // 분홍
-            Color(red: 0.8, green: 0.96, blue: 0.89), // 민트
-            Color(red: 0.82, green: 0.92, blue: 0.98) // 하늘
-    ]
+    enum PostItColor: String, CaseIterable, Identifiable {
+        case yellow
+        case pink
+        case mint
+        case sky
+        
+        var id: String { self.rawValue } // yellow를 고유 id처럼 사용 가능함.
+        
+        // 포스트잇 배경색
+        var color: Color {
+            switch self {
+            case .yellow: return Color(red: 1.0, green: 0.95, blue: 0.6)
+            case .pink: return Color(red: 1.0, green: 0.85, blue: 0.88)
+            case .mint: return Color(red: 0.8, green: 0.96, blue: 0.89)
+            case .sky: return Color(red: 0.82, green: 0.92, blue: 0.98)
+            }
+        }
+        
+        // 포스트잇 텍스트색
+        var textColor: Color {
+            switch self {
+            case .yellow: return .black
+            case .pink: return .black
+            case .mint: return .black
+            case .sky: return .black
+            }
+        }
+    }
    
     var isButtonDisabled: Bool {
         contentText.isEmpty
@@ -25,7 +47,7 @@ struct PostItCreateView: View {
     
     var body: some View {
         NavigationStack {
-            PostIt(contentText: $contentText, backgroundColor: selectedColor)
+            PostIt(contentText: $contentText, backgroundColor: selectedColor.color, textColor: selectedColor.textColor)
             
                 // 상단 툴바
                 .toolbar {
@@ -47,12 +69,12 @@ struct PostItCreateView: View {
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     HStack (spacing: 20){
-                        ForEach(presetColors, id: \.self) { color in
+                        ForEach(PostItColor.allCases) { postItColor in
                             Button {
-                                selectedColor = color
+                                selectedColor = postItColor
                             } label: {
                                 Circle()
-                                    .fill(color)
+                                    .fill(postItColor.color)
                                     .frame(width: 28, height: 28)
                             }
                         }

@@ -11,6 +11,7 @@ struct PostIt: View {
 
     @Binding var contentText: String
     var backgroundColor: Color
+    var textColor: Color
     
     var body: some View {
         VStack(alignment: .leading) {
@@ -37,14 +38,14 @@ struct PostIt: View {
                 //TODO: 시스템 날짜 연동
                 Text("26.05.30(토)")
                     .font(.SFProText.regular.font(size: 15))
-                    .foregroundColor(Color(red: 0.9, green: 0.71, blue: 0))
+                    .foregroundColor(textColor)
                 
                 Spacer()
                 
                 //TODO: 작성자 연동
                 Text("제나낭")
                     .font(.SFProText.regular.font(size: 15))
-                    .foregroundColor(Color(red: 0.9, green: 0.71, blue: 0))
+                    .foregroundColor(textColor)
             }
         }
         .padding(24)
