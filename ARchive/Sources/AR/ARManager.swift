@@ -27,6 +27,8 @@ class ARManager {
         guard let arView = arView else { return }
         
         let stickyNote = StickyNoteEntity()
+        
+        stickyNote.position = [0, 0.005, 0]
         let anchor = AnchorEntity(world: transform)
         anchor.addChild(stickyNote)
         arView.scene.addAnchor(anchor)

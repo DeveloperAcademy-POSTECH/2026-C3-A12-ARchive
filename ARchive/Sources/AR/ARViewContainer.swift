@@ -32,6 +32,8 @@ struct ARViewContainer: UIViewRepresentable {
         updateDebugOptions(on: arView)
         setupCoachingOverlay(for: arView, context: context)
         
+        arView.environment.sceneUnderstanding.options.insert(.occlusion)
+        
         return arView
     }
     
@@ -48,6 +50,14 @@ struct ARViewContainer: UIViewRepresentable {
         // Pro 기기용 Scene Reconstruction 및 디버그 옵션 적용 (LiDAR)
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
             configuration.sceneReconstruction = .mesh
+        }
+        
+        if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) {
+            // 지원 가능하면 깊이까지 정밀 인식
+            configuration.frameSemantics.insert(.personSegmentationWithDepth)
+        } else if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentation) {
+            // 지원 안되면 일반 personSegmentation
+            configuration.frameSemantics.insert(.personSegmentation)
         }
         
         let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
