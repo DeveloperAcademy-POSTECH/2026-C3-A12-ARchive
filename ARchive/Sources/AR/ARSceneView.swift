@@ -14,7 +14,8 @@ struct ARSceneView: View {
     @State private var dragOffset: CGSize = .zero
     
     @State private var showConfirmAlert: Bool = false
-    @State private var pendingDropLocation: CGPoint? = nil
+//    @State private var pendingDropLocation: CGPoint? = nil
+    @State private var pendingTransform: simd_float4x4? = nil
     
     var body: some View {
         ZStack {
@@ -63,14 +64,13 @@ struct ARSceneView: View {
                                         dragOffset = value.translation
                                     }
                                     .onEnded { value in
-                                        pendingDropLocation = value.location
-//                                        let dropLocation = value.location
-//                                        ARManager.shared.placePostIt(at: dropLocation)
-                                        
-//                                        withAnimation(.spring()) {
-//                                            dragOffset = .zero
-//                                        }
-                                        
+                                        if let transform = ARManager.shared.getTransform(at: value.location) {
+                                            pendingTransform = transform
+                                            showConfirmAlert = true
+                                        } else {
+                                            print("실패: 평면을 찾지 못함")
+                                        }
+//                                        pendingDropLocation = value.location
                                         showConfirmAlert = true
                                     }
                             )
@@ -85,17 +85,22 @@ struct ARSceneView: View {
                 withAnimation(.spring()) {
                     dragOffset = .zero
                 }
-                pendingDropLocation = nil
+//                pendingDropLocation = nil
+                pendingTransform = nil
             }
             
             Button("확인") {
                 withAnimation(.spring()) {
                     dragOffset = .zero
                 }
-                if let location = pendingDropLocation {
-                    ARManager.shared.placePostIt(at: location)
+                if let transform = pendingTransform {
+                    ARManager.shared.placePostIt(at: transform)
                 }
-                pendingDropLocation = nil
+                pendingTransform = nil
+//                if let location = pendingDropLocation {
+//                    ARManager.shared.placePostIt(at: location)
+//                }
+//                pendingDropLocation = nil
             }
             .foregroundStyle(.primary)
             
