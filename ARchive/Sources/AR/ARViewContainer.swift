@@ -26,10 +26,12 @@ struct ARViewContainer: UIViewRepresentable {
     func makeUIView(context: Context) -> ARView {
         let arView = ARView(frame: .zero)
         arView.automaticallyConfigureSession = false
+        
+        ARManager.shared.arView = arView
         runARSession(on: arView)
         updateDebugOptions(on: arView)
-        
         setupCoachingOverlay(for: arView, context: context)
+        
         return arView
     }
     

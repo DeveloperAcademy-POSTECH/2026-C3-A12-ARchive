@@ -17,13 +17,11 @@ class StickyNoteEntity: Entity, HasModel {
     }
     
     private func setupModel() {
-        // 1. 형태 (Mesh): 가로 10cm, 세로 10cm, 두께 1mm의 아주 얇은 판
+        // 가로 10cm, 세로 10cm, 두께 1mm
         let mesh = MeshResource.generateBox(width: 0.1, height: 0.1, depth: 0.001, cornerRadius: 0.002)
-        
-        // 2. 색상 (Material): 빛을 반사하지 않는(isMetallic: false) 포스트잇 노란색
         let material = SimpleMaterial(color: .systemYellow, isMetallic: false)
-        
-        // 3. 엔티티에 조립
         self.model = ModelComponent(mesh: mesh, materials: [material])
+        
+        self.transform.rotation = simd_quatf(angle: -.pi / 2, axis: [1, 0, 0])
     }
 }

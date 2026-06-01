@@ -12,6 +12,7 @@ import ARKit
 // MARK: 메인 시작 화면
 struct ARSceneView: View {
     @State private var showMesh: Bool = false
+    @State private var dragOffset: CGSize = .zero
     
     var body: some View {
         ZStack {
@@ -53,13 +54,22 @@ struct ARSceneView: View {
                         .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
                         
                         StickyNoteThumbnailView()
+                            .offset(dragOffset)
                             .gesture(
-                                DragGesture()
+                                DragGesture(coordinateSpace: .global)
                                     .onChanged { value in
-                                        // TODO: 드래그할 때 포스트잇이 손가락을 따라다니는 애니메이션
+                                        dragOffset = value.translation
                                     }
                                     .onEnded { value in
-                                        // TODO: 드래그가 끝나면 화면 좌표를 통해 AR 공간에 3D StickyNoteEntity를 생성
+                                        // 1. 드래그 끝: 화면에서 손을 뗀 글로벌 좌표(CGPoint)
+                                        let dropLocation = value.location
+                                        
+                                        // 2. AR 매니저에게 해당 좌표에 객체를 붙이라고 명령
+                                        ARManager.shared.placePostIt(at: dropLocation)
+                                        
+                                        withAnimation(.spring()) {
+                                            dragOffset = .zero
+                                        }
                                     }
                             )
                     }
