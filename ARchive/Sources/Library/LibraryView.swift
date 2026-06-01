@@ -17,6 +17,8 @@ struct LibraryView: View {
     //애니메이션
     @State private var isPhotoTab = false //true:photo, false:postIt
     @State private var isBigPostIt = false
+    @State private var isBigPhoto = false
+    
     @State private var postItText = ""
     //for marchedGeomeryEffect
     @Namespace private var animation
@@ -92,7 +94,7 @@ struct LibraryView: View {
                                         .frame(width: 2, height: 60)
                                 }
                             }.frame(width:geo.size.width)
-                            //포스트잇
+                            //포스트잇 카테고리
                             ZStack{
                                 if !isPhotoTab{
                                     if !isBigPostIt{
@@ -107,16 +109,26 @@ struct LibraryView: View {
                                     }else{
                                         Color.clear
                                     }
-                                }else{
-                                    RoundedRectangle(cornerRadius: 20)
-                                        .fill(.yellow)
-                                        .overlay(
-                                            Image(systemName: "cat.fill")
-                                                .resizable()
-                                                .scaledToFit()
-                                                .foregroundColor(.white)
-                                                .padding(30)
-                                        )
+                                }else{ //사진 카테고리
+                                    if !isBigPhoto{
+                                        RoundedRectangle(cornerRadius: 20)
+                                            .fill(.yellow)
+                                            .matchedGeometryEffect(id: "photo", in: animation)
+                                            .overlay(
+                                                Image(systemName: "cat.fill")
+                                                    .resizable()
+                                                    .scaledToFit()
+                                                    .foregroundColor(.white)
+                                                    .padding(30)
+                                            )
+                                            .onTapGesture {
+                                                withAnimation(.spring(response:0.6, dampingFraction: 0.75,blendDuration: 0.75)){
+                                                    isBigPhoto = true
+                                                }
+                                            }
+                                    }else {
+                                        Color.clear
+                                    }
                                 }
                             }
                             .frame(width:130,height:130)
@@ -139,10 +151,17 @@ struct LibraryView: View {
                     .frame(maxWidth: .infinity,alignment: .center)
             } //vstack end
             .padding(.horizontal,16)
+            //포스트잇 수정
             if isBigPostIt{
                 EditPostItView(
                     isBigPostIt: $isBigPostIt, text: $postItText, animation: animation
                 ).transition(.identity)
+            }
+            //사진 수정
+            if isBigPhoto{
+                EditPhotoView(
+                    
+                )
             }
         }
     }
@@ -153,38 +172,6 @@ struct LibraryView: View {
         }
     }
 }
-/*
- Color.black
-     .ignoresSafeArea()
-     .onTapGesture {
-         isInputActive=false
-         withAnimation(.spring(response: 0.75,dampingFraction:0.9,blendDuration:0.75)){
-             isBigPostIt=false
-         }
-     }
- VStack{
-     Spacer()
-     ZStack(alignment: .topLeading){
-         RoundedRectangle(cornerRadius: 20)
-             .fill(.yellow)
-             .matchedGeometryEffect(id: "postIt", in: animation)
-         TextEditor(text: $postItText)
-             .font(.title2.bold())
-             .foregroundStyle(.black)
-             .padding(20)
-             .scrollContentBackground(.hidden)
-             .focused($isInputActive)
-     }.frame(width: 320, height: 320)
-         .offset(y: isInputActive ? -50:0)
-         .animation(.spring(),value: isInputActive)
-         .onTapGesture {
-             isInputActive=true
-         }
-     Spacer()
-     Spacer()
- }
- .transition(.identity)
- */
 
 struct EditPostItView: View {
     @State private var isEditing = false
@@ -197,14 +184,12 @@ struct EditPostItView: View {
     
     var body: some View {
         ZStack(alignment: .top) {
-            // [Layer 1] 배경 레이어
+            //배경 레이어
             Color.black
                 .ignoresSafeArea()
-                .onTapGesture {
-                    closeView()
-                }
+                //ontapgesture 제거
             
-            // [Layer 2] 포스트잇 본문 레이어
+            //포스트잇 본문 레이어
             VStack(spacing: 0) {
                 Spacer()
                 
@@ -301,11 +286,18 @@ struct EditPostItView: View {
     }
     
     private func closeView() {
-        isEditing = false
-        isInputActive = false
+        isEditing = false //편집모드 해제
+        isInputActive = false //키보드 해제
         withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 0)) {
-            isBigPostIt = false
+            isBigPostIt = false //큰 포스트잇 화면 해제
         }
+    }
+}
+//시계 다이얼 말고 캐러샐로 해보자잉.
+
+struct EditPhotoView: View {
+    var body: some View {
+        
     }
 }
 
