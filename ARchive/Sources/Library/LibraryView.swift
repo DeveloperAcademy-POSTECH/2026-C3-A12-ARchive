@@ -11,6 +11,15 @@ enum LibraryType{
     case postIt
     case photo
 }
+
+//테스트용 예시
+struct PostItData {
+    var title: String
+    var date: String
+    var content: String
+    var color: Color
+}
+
 //MARK: 1. LibraryView
 struct LibraryView: View {
     @State private var searchKeyword = ""
@@ -25,6 +34,21 @@ struct LibraryView: View {
     //for keyboard
     @FocusState private var isInputActive: Bool
     
+    @State private var scrollID: Int? = 0
+    var currentIndex: Int {scrollID ?? 0}
+    //테스트용 예시
+    @State private var postIts: [PostItData] = {
+        let colors: [Color] = [.yellow, .green, .pink, .orange, .cyan]
+        return (0..<30).map { i in
+            PostItData(
+                title: "내용요약 \(i+1)",
+                date: "26.05.\(30+i)",
+                content: "\(i+1)번째 포스트잇 내용\n터치해서 수정해보세요!",
+                color: colors[i % colors.count]
+            )
+        }
+    }()
+    
     
     var body: some View {
         ZStack(alignment: .top){
@@ -38,6 +62,7 @@ struct LibraryView: View {
                     .foregroundStyle(.white)
                     .padding(.top,30)
                     .padding(.bottom,30)
+                
                 //MARK: 1.2 상단 카테고리 탭
                 HStack(spacing:30){
                     VStack(spacing: 8){
@@ -59,19 +84,21 @@ struct LibraryView: View {
                 }
                 .padding(.bottom, 20)
                 .padding(.trailing,200)
+                
                 //MARK: 1.3 서치바
                 SearchBar(searchText: $searchKeyword)
                     .padding(.bottom,100)
                 Spacer()
+                
                 //MARK: 1.4 컨텐츠
                 GeometryReader{ geo in
                     VStack(spacing: 10){
                         //내용
                         VStack(spacing: 10){
-                            Text("내용요약이요")
-                                .font(.largeTitle.bold())
+                            Text(postIts[currentIndex].content)
+                                .font(.title3.bold())
                                 .foregroundStyle(.white)
-                            Text("2026.05.30")
+                            Text(postIts[currentIndex].date)
                                 .font(.title3)
                                 .foregroundStyle(.gray)
                         }
@@ -85,21 +112,31 @@ struct LibraryView: View {
                                 .font(.title2)
                                 .foregroundStyle(.white)
                         }
-                        //눈금
+                        //다이얼이랑 포스트잇 묶음
                         ZStack(alignment: .bottom){
-                            HStack(spacing: 10) {
-                                ForEach(0..<40) { i in
-                                    Rectangle()
-                                        .fill(Color.gray.opacity(0.6))
-                                        .frame(width: 2, height: 60)
+                            //다이얼 눈금
+                            ScrollView(.horizontal, showsIndicators: false){
+                                HStack(spacing: 12) {
+                                    ForEach(0..<postIts.count, id: \.self) { i in
+                                        Rectangle()
+                                            .fill(Color.gray.opacity(0.6))
+                                            .frame(width: 2, height: 50)
+                                        //스크롤뷰에게 눈금의 인덱스 전달
+                                            .id(i)
+                                    }
                                 }
-                            }.frame(width:geo.size.width)
+                                .scrollTargetLayout()
+                            }
+                            .safeAreaPadding(.horizontal,(geo.size.width/2)-1)
+                            .scrollTargetBehavior(.viewAligned)
+                            .scrollPosition(id:$scrollID)
+                            .sensoryFeedback(.selection,trigger:scrollID)
                             //포스트잇 카테고리
                             ZStack{
                                 if !isPhotoTab{
                                     if !isBigPostIt{
                                         RoundedRectangle(cornerRadius: 20)
-                                            .fill(.yellow)
+                                            .fill(postIts[currentIndex].color)
                                             .matchedGeometryEffect(id: "postIt", in: animation)
                                             .onTapGesture {
                                                 withAnimation(.spring(response:0.6, dampingFraction: 0.9, blendDuration: 0.75)){
@@ -112,17 +149,17 @@ struct LibraryView: View {
                                 }else{ //사진 카테고리
                                     if !isBigPhoto{
                                         RoundedRectangle(cornerRadius: 20)
-                                            .fill(.yellow)
+                                            .fill(.clear)
                                             .matchedGeometryEffect(id: "photo", in: animation)
                                             .overlay(
-                                                Image(systemName: "cat.fill")
+                                                Image("sampleImage")
                                                     .resizable()
-                                                    .scaledToFit()
-                                                    .foregroundColor(.white)
+                                                //.scaledToFit()
+                                                    .frame(width:130,height:130)
                                                     .padding(30)
                                             )
                                             .onTapGesture {
-                                                withAnimation(.spring(response:0.6, dampingFraction: 0.75,blendDuration: 0.75)){
+                                                withAnimation(.spring(response:0.6, dampingFraction: 0.9,blendDuration: 0.6)){
                                                     isBigPhoto = true
                                                 }
                                             }
@@ -132,13 +169,22 @@ struct LibraryView: View {
                                 }
                             }
                             .frame(width:130,height:130)
+                            .onTapGesture{
+                                
+                            }
                             .rotationEffect(.degrees(isPhotoTab ? 90 : 0))
-                        }
+                            
+                            // (다이얼 눈금 끝)
+                            
+                        } //다이얼&포스트잇 묶음
+                        .safeAreaPadding(.horizontal,(geo.size.width/2)-1)
+                        .scrollTargetBehavior(.viewAligned)
+                        .scrollPosition(id:$scrollID)
                         .frame(width: geo.size.width)
                         .rotationEffect(.degrees(isPhotoTab ? -90 : 0))
                         .offset(
-                            x: isPhotoTab ? (geo.size.width/2)-40 : 0,
-                            y: isPhotoTab ? (geo.size.height/2)-300 : (geo.size.height/2)-200
+                            x: isPhotoTab ? (geo.size.width/2)-50 : 0,
+                            y: isPhotoTab ? (geo.size.height/2)-330 : (geo.size.height/2)-200
                         )
                     }
                     .frame(maxWidth: .infinity,alignment: .center)
@@ -154,7 +200,7 @@ struct LibraryView: View {
             //포스트잇 수정
             if isBigPostIt{
                 EditPostItView(
-                    isBigPostIt: $isBigPostIt, text: $postItText, animation: animation
+                    isBigPostIt: $isBigPostIt, text: Binding(get:{postIts[currentIndex].content},set:{postIts[currentIndex].content = $0}),postColor: postIts[currentIndex].color, animation: animation
                 ).transition(.identity)
             }
             //사진 수정
@@ -173,189 +219,6 @@ struct LibraryView: View {
     }
 }
 
-struct EditPostItView: View {
-    @State private var isEditing = false
-    @FocusState private var isInputActive: Bool
-    @Binding var isBigPostIt: Bool
-    @Binding var text: String
-    
-    // 부모뷰의 네임스페이스를 전달받는 변수
-    var animation: Namespace.ID
-    
-    var body: some View {
-        ZStack(alignment: .top) {
-            //배경 레이어
-            Color.black
-                .ignoresSafeArea()
-                //ontapgesture 제거
-            
-            //포스트잇 본문 레이어
-            VStack(spacing: 0) {
-                Spacer()
-                
-                ZStack(alignment: .top) {
-                    RoundedRectangle(cornerRadius: 20)
-                        .fill(Color.yellow)
-                        .matchedGeometryEffect(id: "postIt", in: animation)
-                        .shadow(radius: 20)
-                        .onTapGesture {
-                            isEditing = true
-                            isInputActive = true
-                        }
-                    
-                    if isEditing {
-                        TextEditor(text: $text)
-                            .font(.title2.bold())
-                            .foregroundColor(.black)
-                            .padding(20)
-                            .scrollContentBackground(.hidden)
-                            .focused($isInputActive)
-                    } else {
-                        Text(text)
-                            .font(.title2.bold())
-                            .foregroundColor(.black)
-                            .padding(28)
-                    }
-                }
-                .frame(width: 320, height: 350)
-                .offset(y: isInputActive ? -50 : 0)
-                .animation(.spring(), value: isInputActive)
-                
-                Spacer()
-                Spacer()
-            }
-            HStack {
-                // 뒤로가기 버튼
-                Button(action: { closeView() }) {
-                    Image(systemName: "chevron.left")
-                        .font(.body.weight(.semibold))
-                }
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.circle)
-                .tint(.gray)
-                
-                Spacer()
-                
-                // 타이틀
-                VStack {
-                    Text("기록수정")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                }
-                
-                Spacer()
-                
-                // 우측 버튼들
-                if isEditing {
-                    Button("완료") {
-                        isEditing = false
-                        isInputActive = false
-                    }
-                    .font(.headline)
-                    .buttonStyle(.borderedProminent)
-                    .tint(.blue)
-                    .buttonBorderShape(.capsule)
-                } else {
-                    Menu {
-                        Button {
-                            isEditing = true
-                            isInputActive = true
-                        } label: {
-                            Label("수정하기", systemImage: "pencil")
-                        }
-                        Button(role: .destructive) {
-                            // 삭제 로직
-                            closeView()
-                        } label: {
-                            Label("삭제하기", systemImage: "trash")
-                        }
-                    } label: {
-                        Image(systemName: "ellipsis")
-                            .font(.body.weight(.semibold))
-                    }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.circle)
-                    .tint(.gray)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .zIndex(1)
-            
-        }
-    }
-    
-    private func closeView() {
-        isEditing = false //편집모드 해제
-        isInputActive = false //키보드 해제
-        withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 0)) {
-            isBigPostIt = false //큰 포스트잇 화면 해제
-        }
-    }
-}
-//시계 다이얼 말고 캐러샐로 해보자잉.
-
-struct EditPhotoView: View {
-    var body: some View {
-        
-    }
-}
-
-//MARK: 2. 커스텀 부분
-//for library content type
-struct TypeButton:View{
-    let title: String
-    let isSelected: Bool
-    let action: () -> Void
-    
-    var body: some View{
-        Button(action: action){
-            VStack(){
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(isSelected ? .white: .secondary)
-                Rectangle()
-                    .fill(isSelected ? .white : .secondary)
-                    .frame(height: 2)
-            }
-        }
-        .buttonStyle(.plain)
-        .frame(minWidth:70, minHeight:44)
-        .accessibilityAddTraits(isSelected ? .isSelected : [])
-    }
-}
-
-//custom SearchBar
-struct SearchBar: View{
-    @Binding var searchText: String
-    var body: some View{
-        HStack(spacing:10){
-            Image(systemName: "magnifyingglass")
-                .foregroundStyle(.gray)
-                .accessibilityHidden(true)
-            TextField("search anything", text:$searchText)
-                .submitLabel(.search)
-                .disableAutocorrection(true)
-                
-            if !searchText.isEmpty{
-                Button{
-                    searchText = ""
-                }label:{
-                    Image (systemName: "xmark.circle.fill")
-                        .foregroundStyle(.gray)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("검색어 지우기")
-            }
-        }
-        .padding(.horizontal,12)
-        .frame(height:44)
-        .background{
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(.gray.opacity(0.5))
-        }
-    }
-}
 
 
 #Preview {
