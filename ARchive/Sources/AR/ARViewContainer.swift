@@ -78,7 +78,7 @@ struct ARViewContainer: UIViewRepresentable {
         
         arView.addSubview(coachingOverlay)
         
-        // TODO: 빼야함..?ㅜ
-        coachingOverlay.setActive(true, animated: true)
+        // MARK: 빼야함..?ㅜ
+//        coachingOverlay.setActive(true, animated: true)
     }
 }

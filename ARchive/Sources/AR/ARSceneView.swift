@@ -9,10 +9,12 @@ import SwiftUI
 import RealityKit
 import ARKit
 
-// MARK: 메인 시작 화면
 struct ARSceneView: View {
     @State private var showMesh: Bool = false
     @State private var dragOffset: CGSize = .zero
+    
+    @State private var showConfirmAlert: Bool = false
+    @State private var pendingDropLocation: CGPoint? = nil
     
     var body: some View {
         ZStack {
@@ -61,15 +63,15 @@ struct ARSceneView: View {
                                         dragOffset = value.translation
                                     }
                                     .onEnded { value in
-                                        // 1. 드래그 끝: 화면에서 손을 뗀 글로벌 좌표(CGPoint)
-                                        let dropLocation = value.location
+                                        pendingDropLocation = value.location
+//                                        let dropLocation = value.location
+//                                        ARManager.shared.placePostIt(at: dropLocation)
                                         
-                                        // 2. AR 매니저에게 해당 좌표에 객체를 붙이라고 명령
-                                        ARManager.shared.placePostIt(at: dropLocation)
+//                                        withAnimation(.spring()) {
+//                                            dragOffset = .zero
+//                                        }
                                         
-                                        withAnimation(.spring()) {
-                                            dragOffset = .zero
-                                        }
+                                        showConfirmAlert = true
                                     }
                             )
                     }
@@ -77,6 +79,28 @@ struct ARSceneView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+        }
+        .alert("선택된 위치에 부착하시겠습니까?", isPresented: $showConfirmAlert) {
+            Button("취소", role: .cancel) {
+                withAnimation(.spring()) {
+                    dragOffset = .zero
+                }
+                pendingDropLocation = nil
+            }
+            
+            Button("확인") {
+                withAnimation(.spring()) {
+                    dragOffset = .zero
+                }
+                if let location = pendingDropLocation {
+                    ARManager.shared.placePostIt(at: location)
+                }
+                pendingDropLocation = nil
+            }
+            .foregroundStyle(.primary)
+            
+        } message: {
+            Text("위치는 한 번 설정된 이후 수정할 수 없습니다.")
         }
     }
 }
