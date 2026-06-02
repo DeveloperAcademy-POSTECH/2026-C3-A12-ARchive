@@ -9,7 +9,8 @@ import SwiftUI
 import AuthenticationServices
 
 struct LoginView: View {
-    @Binding var isAppleAuthenticated: Bool
+    @Binding var currentFlow: AppFlowState
+//    @Binding var isAppleAuthenticated: Bool
     
     var body: some View {
         ZStack {
@@ -23,8 +24,12 @@ struct LoginView: View {
                 SignInWithAppleButton(.continue) { request in
                     request.requestedScopes = [.fullName, .email]
                 } onCompletion: { result in
-                    if case .success(_) = result {
-                                                        withAnimation { isAppleAuthenticated = true } // 💡 로그인 인증 완료 쾅!
+                    switch result {
+                    case .success(_):
+                        withAnimation { currentFlow = .nickname }
+                    case .failure(let error):
+                        // 🚨 시트가 안 뜨거나 에러가 나면 Xcode 하단 콘솔창에 이유가 찍힙니다!
+                        print("❌ 애플 로그인 에러 이유: \(error.localizedDescription)")
                     }
                 }
                 .signInWithAppleButtonStyle(.white)
@@ -38,5 +43,6 @@ struct LoginView: View {
 }
 
 #Preview {
-    LoginView(isAppleAuthenticated: .constant(false))
+//    LoginView(isAppleAuthenticated: .constant(false))
+    LoginView(currentFlow: .constant(AppFlowState.login))
 }
