@@ -34,7 +34,8 @@ struct OnboardingContainerView: View {
                 NicknameSetupView(currentFlow: $currentFlow)
                 
             case .main:
-                MainARView()
+//                MainARView()
+                ARSceneView()
             }
         }
     }
