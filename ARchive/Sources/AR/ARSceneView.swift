@@ -14,7 +14,6 @@ struct ARSceneView: View {
     @State private var dragOffset: CGSize = .zero
     
     @State private var showConfirmAlert: Bool = false
-//    @State private var pendingDropLocation: CGPoint? = nil
     @State private var pendingTransform: simd_float4x4? = nil
     
     var body: some View {
@@ -66,11 +65,11 @@ struct ARSceneView: View {
                                     .onEnded { value in
                                         if let transform = ARManager.shared.getTransform(at: value.location) {
                                             pendingTransform = transform
+                                            ARManager.shared.pauseSession()
                                             showConfirmAlert = true
                                         } else {
                                             print("실패: 평면을 찾지 못함")
                                         }
-//                                        pendingDropLocation = value.location
                                         showConfirmAlert = true
                                     }
                             )
@@ -85,8 +84,8 @@ struct ARSceneView: View {
                 withAnimation(.spring()) {
                     dragOffset = .zero
                 }
-//                pendingDropLocation = nil
                 pendingTransform = nil
+                ARManager.shared.resumeSession()
             }
             
             Button("확인") {
@@ -97,10 +96,7 @@ struct ARSceneView: View {
                     ARManager.shared.placePostIt(at: transform)
                 }
                 pendingTransform = nil
-//                if let location = pendingDropLocation {
-//                    ARManager.shared.placePostIt(at: location)
-//                }
-//                pendingDropLocation = nil
+                ARManager.shared.resumeSession()
             }
             .foregroundStyle(.primary)
             
