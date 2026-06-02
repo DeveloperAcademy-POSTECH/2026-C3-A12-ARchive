@@ -9,18 +9,18 @@ import SwiftUI
 
 struct PostItComponent: View {
     
-    // 포스트잇 데이터
-    let text: String
-    let authorName: String
-    let dateString: String
-    let backgroundColor: Color
-    let textColor: Color
+    let postItModel : PostItModel
+    
+    // 나중에 CloudKit에는 컬러 이름으로 저장하면 다시 매칭해주는게 필요함
+    private var convertedColor: PostItColor {
+            PostItColor(rawValue: postItModel.colorName) ?? .yellow
+        }
     
     var body: some View {
         VStack(alignment: .leading) {
-            Text(text.isEmpty ? "" : text)
+            Text(postItModel.text.isEmpty ? "" : postItModel.text)
                 .font(Font.SFProText.semibold.font(size: 20))
-                .foregroundStyle(textColor)
+                .foregroundStyle(convertedColor.textColor)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
             Spacer()
@@ -28,31 +28,23 @@ struct PostItComponent: View {
             // 하단 정보
             HStack {
                 // 시스템 날짜 연동값 바인딩
-                Text(dateString)
-                    .font(Font.SFProText.regular.font(size: 15))
-                    .foregroundColor(textColor)
-                
+                Text(postItModel.dateString)
                 Spacer()
-                
                 // 작성자 연동값 바인딩
-                Text(authorName)
-                    .font(Font.SFProText.regular.font(size: 15))
-                    .foregroundColor(textColor)
+                Text(postItModel.authorName)
             }
+            .font(Font.SFProText.regular.font(size: 15))
+            .foregroundColor(convertedColor.textColor)
         }
         .padding(24)
         .frame(width: 300, height: 300, alignment: .leading)
-        .background(backgroundColor)
+        .background(convertedColor.color)
         .cornerRadius(18)
     }
 }
 
-#Preview {
-    PostItComponent(
-        text: "안녕하세요 제나나아아아입니다안녕하세요 제나나아아아입니다안녕하세요 제나나아아아입니다",
-        authorName: "제나낭",
-        dateString: "26.06.02(화)",
-        backgroundColor: .yellow.opacity(0.2),
-        textColor: Color(red: 0.52, green: 0.4, blue: 0)
-    )
-}
+//#Preview {
+//    PostItComponent(
+//        postItModel: PostItModel
+//    )
+//}

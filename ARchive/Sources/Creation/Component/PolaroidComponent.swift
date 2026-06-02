@@ -8,31 +8,26 @@
 import SwiftUI
 
 struct PolaroidComponent: View {
-    
-    // 데이터
-    let text: String
-    let image: UIImage? // 사진이 없을 수도 있어서 옵셔널로 처리
-    let authorName: String
-    let dateString: String
+    let polaroidModel: PolaroidModel
     
     var body: some View {
         VStack {
             HStack {
                 // 시스템 날짜 연동
-                Text(dateString)
+                Text(polaroidModel.dateString)
                     .font(Font.custom("SFProText-regular", size: 15))
                     .foregroundColor(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
                 
                 Spacer()
                 
                 // 작성자 연동
-                Text(authorName)
+                Text(polaroidModel.authorName)
                     .font(Font.custom("SFProText-regular", size: 15))
                     .foregroundColor(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
             }
             
             // 사진 영역
-            if let image = image {
+            if let image = polaroidModel.image {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
@@ -47,7 +42,7 @@ struct PolaroidComponent: View {
             
             Spacer()
             
-            Text(text.isEmpty ? "" : text)
+            Text(polaroidModel.text.isEmpty ? "" : polaroidModel.text)
                 .font(Font.SFProText.semibold.font(size: 20))
                 .foregroundColor(.black)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -64,11 +59,8 @@ struct PolaroidComponent: View {
     
 }
 
-#Preview {
-    PolaroidComponent(
-        text: "C3 십이지장 파이팅",
-        image: nil, // 테스트용 시스템 이미지
-        authorName: "제나낭",
-        dateString: "26.06.02(화)"
-    )
-}
+//#Preview {
+//    PolaroidComponent(
+//        polaroidModel: PolaroidModel
+//    )
+//}
