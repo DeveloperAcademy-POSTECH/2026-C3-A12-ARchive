@@ -8,8 +8,86 @@
 import SwiftUI
 
 struct PolaroidCreateView: View {
+    @StateObject private var viewModel = PolaroidCreateViewModel()
+    
     var body: some View {
-        Polaroid()
+        NavigationStack {
+            VStack {
+                Spacer()
+                
+                ZStack (alignment: .top) {
+                    PolaroidComponent(
+                        polaroidModel: PolaroidModel(
+                            text: "",
+                            authorName: viewModel.currentPolaroidModel.authorName,
+                            dateString: viewModel.currentPolaroidModel.dateString,
+                            image: viewModel.currentPolaroidModel.image
+                        )
+                    )
+                    
+                    VStack {
+                        Rectangle()
+                            .foregroundStyle(.clear)
+                            .frame(width: 260, height: 260)
+                            .contentShape(Rectangle())
+                            .onTapGesture {
+                                viewModel.showGallery = true
+                            }
+                            .padding(.top, 45)
+                        
+                        Spacer()
+                        
+                        // 한 줄 텍스트 입력
+                        TextField("내용을 입력하세요", text: $viewModel.inputText)
+                            .font(Font.custom("SFProText-semibold", size: 20))
+                            .foregroundColor(.black)
+                            .frame(width: 250, alignment: .leading)
+                            .onChange(of: viewModel.inputText) { oldValue, newValue in
+                                // 15자 제한 로직
+                                if newValue.count > viewModel.maxCharacterLimit {
+                                    viewModel.inputText = String(newValue.prefix(viewModel.maxCharacterLimit))
+                                }
+                            }
+                        
+                        Spacer()
+                        
+                        // 글자 수 실시간 표시
+                        Text("\(viewModel.inputText.count)/\(viewModel.maxCharacterLimit)")
+                            .font(Font.custom("SFProText-regular", size: 11))
+                            .foregroundStyle(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
+                            .frame(width: 250, alignment: .trailing) // 오른쪽 아래 정렬
+                            .padding(.bottom, 16)
+                    }
+                    .frame(width: 300, height: 420)
+                }
+                
+                Spacer()
+                
+                // 상단 툴바
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button {
+                                // TODO: CloudKit 저장 함수 연결
+                                viewModel.savePolaroidToCloudKit(
+                                    locationData: Data(),
+                                    authorID: "User_Jenna",
+                                    spaceID: UUID()
+                                )
+                                print("폴라로이드 저장하기")
+                            } label: {
+                                Image(systemName: "checkmark")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .buttonBorderShape(.circle) // 이걸 해야지 원형으로 배경색 들어가짐
+                            .tint(.blue)
+                            .disabled(viewModel.isButtonDisabled)
+                        }
+                    }
+            }
+            .sheet(isPresented: $viewModel.showGallery) {
+                PolaroidGalleryView(selectedImage: $viewModel.polaroidImage)
+            }
+        }
     }
 }
 

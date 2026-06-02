@@ -9,69 +9,74 @@ import SwiftUI
 
 struct PostItCreateView: View {
     
-    @State private var contentText: String = ""
-    @State private var selectedColor: PostItColor = .yellow
-    
-    enum PostItColor: String, CaseIterable, Identifiable {
-        case yellow
-        case pink
-        case mint
-        case sky
-        
-        var id: String { self.rawValue } // yellow를 고유 id처럼 사용 가능함.
-        
-        // 포스트잇 배경색
-        var color: Color {
-            switch self {
-            case .yellow: return Color(red: 1.0, green: 0.95, blue: 0.6)
-            case .pink: return Color(red: 1.0, green: 0.85, blue: 0.88)
-            case .mint: return Color(red: 0.8, green: 0.96, blue: 0.89)
-            case .sky: return Color(red: 0.82, green: 0.92, blue: 0.98)
-            }
-        }
-        
-        // 포스트잇 텍스트색
-        var textColor: Color {
-            switch self {
-            case .yellow: return .black
-            case .pink: return .black
-            case .mint: return .black
-            case .sky: return .black
-            }
-        }
-    }
-   
-    var isButtonDisabled: Bool {
-        contentText.isEmpty
-    }
+    @StateObject private var viewModel = PostItCreateViewModel()
+    @FocusState private var isFocused: Bool
     
     var body: some View {
         NavigationStack {
-            PostIt(contentText: $contentText, backgroundColor: selectedColor.color, textColor: selectedColor.textColor)
-            
-                // 상단 툴바
-                .toolbar {
-                    ToolbarItem(placement: .topBarTrailing) {
-                        Button {
-                            print("포스트잇 저장하기")
-                            UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                        } label: {
-                            Image(systemName: "checkmark")
+            VStack {
+                Spacer()
+                
+                ZStack(alignment: .topLeading) {
+                    PostItComponent(
+                        postItModel: PostItModel(
+                                    text: "",
+                                    authorName: viewModel.currentPostItModel.authorName,
+                                    dateString: viewModel.currentPostItModel.dateString,
+                                    colorName: viewModel.currentPostItModel.colorName
+                                )
+                    )
+                    
+                    ZStack(alignment: .topLeading) {
+                        if viewModel.contentText.isEmpty {
+                            Text("내용을 입력하세요")
+                                .font(Font.custom("SFProText-semibold", size: 20))
+                                .foregroundStyle(viewModel.selectedColor.textColor.opacity(0.5))
+                                .padding(.horizontal, 5)
+                                .padding(.vertical, 8)
                         }
-                        .buttonStyle(.borderedProminent)
-                        .buttonBorderShape(.circle) // 이걸 해야지 원형으로 배경색 들어가짐
-                        .tint(.blue)
-                        .disabled(isButtonDisabled)
+                        
+                        TextEditor(text: $viewModel.contentText)
+                            .scrollContentBackground(.hidden)
+                            .font(Font.custom("SFProText-semibold", size: 20))
+                            .foregroundStyle(viewModel.selectedColor.textColor)
+                            .focused($isFocused)
                     }
+                    .padding(24)
+                    .frame(width: 300, height: 230)
                 }
+                
+                Spacer()
+            }
+            // 상단 툴바
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        // TODO: CloudKit 저장 함수 연결
+                        viewModel.savePostIt(
+                            locationData: Data(),
+                            authorID: "User_123",
+                            spaceID: UUID()
+                        )
+                        print("포스트잇 저장하기")
+                        isFocused = false
+                    } label: {
+                        Image(systemName: "checkmark")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.circle) // 이걸 해야지 원형으로 배경색 들어가짐
+                    .tint(.blue)
+                    .disabled(viewModel.isButtonDisabled)
+                }
+            }
             
-            //하단 툴바
+            //하단 키보드 툴바
             .toolbar {
                 ToolbarItemGroup(placement: .keyboard) {
                     HStack (spacing: 20){
                         ForEach(PostItColor.allCases) { postItColor in
                             Button {
-                                selectedColor = postItColor
+                                viewModel.selectedColor = postItColor
                             } label: {
                                 Circle()
                                     .fill(postItColor.color)
@@ -86,6 +91,9 @@ struct PostItCreateView: View {
                     .padding(.bottom, 20)
                 }
                 .sharedBackgroundVisibility(.hidden)
+            }
+            .onAppear {
+                isFocused = true
             }
         }
     }
