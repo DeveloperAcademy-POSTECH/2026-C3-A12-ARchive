@@ -9,7 +9,8 @@ import SwiftUI
 
 struct NicknameSetupView: View {
     // 💡 컨트롤 타워(ContainerView)에서 넘겨받을 리모컨
-    @Binding var hasSetNickname: Bool
+    @Binding var currentFlow: AppFlowState
+//    @Binding var hasSetNickname: Bool
     
     // 💡 이 뷰의 진짜 주인: 사용자가 입력하는 닉네임 데이터
     @State private var nickname: String = ""
@@ -44,7 +45,8 @@ struct NicknameSetupView: View {
             Button(action: {
                 // 💡 여기서 닉네임 저장 로직 실행 후 리모컨 조작
                 if !nickname.trimmingCharacters(in: .whitespaces).isEmpty {
-                                    withAnimation { hasSetNickname = true } // 💡 최종 메인 게이트 오픈!
+//                                    withAnimation { hasSetNickname = true } // 💡 최종 메인 게이트 오픈!
+                    withAnimation{  currentFlow = .main }
                 }
             }) {
                 Text("시작하기")
@@ -63,5 +65,6 @@ struct NicknameSetupView: View {
 }
 
 #Preview {
-    NicknameSetupView(hasSetNickname: .constant(false))
+//    NicknameSetupView(hasSetNickname: .constant(false))
+    NicknameSetupView(currentFlow: .constant(AppFlowState.nickname))
 }

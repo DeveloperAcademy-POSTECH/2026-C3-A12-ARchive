@@ -14,7 +14,8 @@ struct OnboardingPage {
 
 struct OnboardingView: View {
     // 💡 기기 내부 저장소에 온보딩 완료 여부 기억
-    @Binding var hasCompletedOnboarding: Bool // 💡 컨트롤 타워의 값을 바꿀 수 있는 열쇠
+//    @Binding var hasCompletedOnboarding: Bool // 💡 컨트롤 타워의 값을 바꿀 수 있는 열쇠
+    @Binding var currentFlow: AppFlowState
     @State private var currentPage = 0
     
     private let pages = [
@@ -72,12 +73,12 @@ struct OnboardingView: View {
                         if currentPage < pages.count - 1 {
                             // 아직 마지막 페이지가 아니면 다음 페이지로 이동
                             withAnimation {
-                                currentPage += 1
-                            }
+                                currentPage += 1                            }
                         } else {
                             // 🎉 마지막 페이지에서 누르면 드디어 홈으로 진입하며 데이터 저장!
                             withAnimation {
-                                hasCompletedOnboarding = true
+//                                hasCompletedOnboarding = true
+                                currentFlow = .login
                             }
                         }
                     } label: {
@@ -96,7 +97,7 @@ struct OnboardingView: View {
         }
     }
 
-
 #Preview {
-    OnboardingView(hasCompletedOnboarding: .constant(false))
+    //    OnboardingView(hasCompletedOnboarding: .constant(false))
+    OnboardingView(currentFlow: .constant(AppFlowState.onboarding))
 }
