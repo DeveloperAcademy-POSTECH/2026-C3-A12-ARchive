@@ -12,6 +12,8 @@ struct Polaroid: View {
     @State private var inputText: String = ""
     @State private var showGallery: Bool = false
     
+    @State private var polaroidImage: UIImage = UIImage()
+    
     var body: some View {
         VStack {
             HStack {
@@ -29,13 +31,32 @@ struct Polaroid: View {
             }
             
             //TODO: 사진
-            Rectangle()
-                .foregroundStyle(.clear)
-                .frame(width: 260, height: 260)
-                .background(.gray.opacity(0.3))
-                .onTapGesture {
-                    showGallery.toggle()
-                }
+//            Rectangle()
+//                .foregroundStyle(.clear)
+//                .frame(width: 260, height: 260)
+//                .background(.gray.opacity(0.3))
+//                .onTapGesture {
+//                    showGallery.toggle()
+//                }
+            if polaroidImage != UIImage() {
+                Image(uiImage: polaroidImage)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: 260, height: 260)
+                    .clipped()
+                    .onTapGesture {
+                        showGallery = true
+                    }
+            } else {
+                // 사진이 아직 없을 때 보여줄 기존 회색 사각형
+                Rectangle()
+                    .foregroundStyle(.clear)
+                    .frame(width: 260, height: 260)
+                    .background(.gray.opacity(0.3))
+                    .onTapGesture {
+                        showGallery = true
+                    }
+            }
             
             Spacer()
             
@@ -64,7 +85,7 @@ struct Polaroid: View {
         .cornerRadius(10)
         .sheet(isPresented: $showGallery) {
                 // 스위치가 true가 되면 제나님이 만든 갤러리 화면을 아래서 위로 올립니다!
-                PolaroidGalleryView()
+                PolaroidGalleryView(selectedImage: $polaroidImage)
         }
     }
     

@@ -79,7 +79,13 @@ struct PostItCreateView: View {
                             }
                         }
                     }
+                    .padding(4)
+                    .background(.bar.opacity(0.5), in: .capsule)
+                    .glassEffect()
+                    .shadow(color: .black.opacity(0.2), radius: 20, y: 2)
+                    .padding(.bottom, 20)
                 }
+                .sharedBackgroundVisibility(.hidden)
             }
         }
     }

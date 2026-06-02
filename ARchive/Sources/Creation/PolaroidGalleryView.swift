@@ -19,6 +19,8 @@ struct PolaroidGalleryView: View {
     
     
     @State private var showCamera: Bool = false
+    @State private var capturedImage: UIImage = UIImage()
+    @Binding var selectedImage: UIImage
     
     var body: some View {
         ZStack {
@@ -74,24 +76,65 @@ struct PolaroidGalleryView: View {
             .padding(.top, 52)
         }
         .sheet(isPresented: $showCamera) {
-            // 스위치가 true가 되면 우리가 만든 진짜 카메라 포장지를 화면에 띄웁니다.
-            ImagePicker()
+            ImagePicker(image: $capturedImage, isShown: $showCamera)
+        }
+        .onChange(of: capturedImage) { newImage in
+            selectedImage = newImage
         }
     }
 }
 
-// 💡 UIKit의 카메라 창을 SwiftUI에서 쓸 수 있게 포장해 주는 정석 코드
+class ImagePickerCoordinator: NSObject, UINavigationControllerDelegate, UIImagePickerControllerDelegate {
+    @Binding var image: UIImage  // 최종 배달할 사진 보관함
+    @Binding var isShown: Bool   // 카메라 창을 닫을 때 쓸 스위치
+    
+        init(image: Binding<UIImage>, isShown: Binding<Bool>) {
+            self._image = image
+            self._isShown = isShown
+        }
+    
+    // 유저가 카메라로 사진을 찍고 Use Photo를 눌렀을 때 자동으로 실행되는 함수
+    func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+        if let uiImage = info[UIImagePickerController.InfoKey.originalImage] as? UIImage {
+            image = uiImage
+            isShown = false
+        }
+    }
+}
+
+// UIViewControllerRepresentable로 UIKit을 SwiftUI에서 사용할 수 있음
+//struct ImagePicker: UIViewControllerRepresentable {
+//    func makeUIViewController(context: Context) -> UIImagePickerController {
+//        let picker = UIImagePickerController()
+//        // .photoLibrary로 바꾸면 갤러리가 됨
+//        picker.sourceType = .camera
+//        return picker
+//    }
+//    
+//    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+//}
 struct ImagePicker: UIViewControllerRepresentable {
+    typealias Coordinator = ImagePickerCoordinator
+    
+    @Binding var image: UIImage
+    @Binding var isShown: Bool
+    
+    var sourceType: UIImagePickerController.SourceType = .camera
+    
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
-        // .photoLibrary로 바꾸면 갤러리가 됨
-        picker.sourceType = .camera
+        picker.sourceType = sourceType
+        picker.delegate = context.coordinator
         return picker
     }
     
     func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+    
+    func makeCoordinator() -> ImagePicker.Coordinator {
+        return ImagePickerCoordinator(image: $image, isShown: $isShown)
+    }
 }
 
-#Preview {
-    PolaroidGalleryView()
-}
+//#Preview {
+//    PolaroidGalleryView()
+//}
