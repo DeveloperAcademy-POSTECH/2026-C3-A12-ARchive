@@ -99,11 +99,12 @@
 				};
 			};
 			buildConfigurationList = 632633BC2FC81EF800E8E91A /* Build configuration list for PBXProject "ARchive" */;
-			developmentRegion = en;
+			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
+				ko,
 			);
 			mainGroup = 632633B82FC81EF800E8E91A;
 			minimizedProjectReferenceProxies = 1;
@@ -271,8 +272,8 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ARchive/Info.plist;
-				INFOPLIST_KEY_NSCameraUsageDescription = "실시간 사진 촬영을 위해 카메라를 사용합니다.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩의 사진을 가져옵니다.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "AR 공간 스캔 및 실시간 사진 촬영을 위해 카메라 권한이 필요합니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩 권한이 필요합니다.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -323,8 +324,8 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ARchive/Info.plist;
-				INFOPLIST_KEY_NSCameraUsageDescription = "실시간 사진 촬영을 위해 카메라를 사용합니다.";
-				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩의 사진을 가져옵니다.";
+        INFOPLIST_KEY_NSCameraUsageDescription = "AR 공간 스캔 및 실시간 사진 촬영을 위해 카메라 권한이 필요합니다.";
+				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩 권한이 필요합니다.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
