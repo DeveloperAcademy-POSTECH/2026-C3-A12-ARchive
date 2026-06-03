@@ -46,7 +46,17 @@ struct LibraryView: View {
         }
     }()
     
-    
+    // 가로 모드일 때
+        let h_ActiveWidth: CGFloat = 140   // 중앙 큰 네모 너비
+        let h_ActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
+        let h_InactiveWidth: CGFloat = 8  // 주변 작은 네모 너비 (서 있는 작대기)
+        let h_InactiveHeight: CGFloat = 60 // 주변 작은 네모 높이
+        
+        // 세로 모드일 때 (오른쪽 벽에 붙음)
+        let v_ActiveWidth: CGFloat = 140  // 중앙 큰 네모 너비 (누운 포스트잇)
+        let v_ActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
+        let v_InactiveWidth: CGFloat = 60  // 주변 작은 네모 너비 (누운 작대기)
+        let v_InactiveHeight: CGFloat = 8 // 주변 작은 네모 높이
     
     
     var body: some View {
@@ -108,11 +118,54 @@ struct LibraryView: View {
                 
                 //MARK: 1.3 서치바
                 SearchBar(searchText: $searchKeyword)
-                    .padding(.bottom,100)
-                Spacer()
+                    .padding(.bottom,10)
                 
                 //MARK: 1.4 컨텐츠
-                VStack{
+                
+                ZStack(alignment:.top){
+                    GeometryReader{proxy in
+                        ScrollView(isPhotoTab ? .vertical : .horizontal,showsIndicators: false)
+                        {
+                            let dynamicLayout = isPhotoTab
+                            ? AnyLayout(VStackLayout(alignment:.trailing,spacing:16))
+                            : AnyLayout(HStackLayout(alignment:.bottom,spacing:16))
+                            
+                            dynamicLayout{
+                                ForEach(0..<postIts.count,id: \.self){
+                                    index in
+                                    let isCenter = (centerIndex == index)
+                                    RoundedRectangle(cornerRadius: isCenter ? 16 : 6)
+                                        .fill(isCenter ? postIts[index].color : Color.gray)
+                                        .frame(
+                                            width: isPhotoTab
+                                            ?(isCenter ? v_ActiveWidth: v_InactiveWidth)
+                                            :(isCenter ? h_ActiveWidth: h_InactiveWidth),
+                                            height: isPhotoTab
+                                            ?(isCenter ? v_ActiveHeight: v_InactiveHeight)
+                                            :(isCenter ? h_ActiveHeight: h_InactiveHeight)
+                                        )
+                                        
+                                        .animation(.spring(response: 0.5,dampingFraction: 0.8,blendDuration:0),value:isCenter)
+                                        .id(index)
+                                }
+                            }
+                            .scrollTargetLayout()
+                        }
+                        .scrollTargetBehavior(.viewAligned)
+                        .scrollPosition(id: $centerIndex, anchor: .center)
+                        .frame(maxWidth:.infinity, alignment: isPhotoTab ? .trailing : .center)
+                        .safeAreaPadding(
+                            isPhotoTab ? .vertical : .horizontal,
+                            isPhotoTab
+                            ? (proxy.size.height / 2-(v_ActiveHeight/2))
+                            : (proxy.size.width / 2-(h_ActiveWidth/2))
+                        )
+                        .sensoryFeedback(.selection,trigger: centerIndex)
+                    }.offset(
+                        x: !isPhotoTab ? 0 : 0,
+                        y: !isPhotoTab ? 300 : 0
+                    )
+                    .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.5),value: isPhotoTab)
                     VStack{
                         Text(postIts[centerIndex ?? 0].title)
                             .font(.largeTitle)
@@ -123,33 +176,8 @@ struct LibraryView: View {
                             .foregroundStyle(.white)
                     }.offset(
                         x: !isPhotoTab ? 0 : -60,
-                        y: !isPhotoTab ? 0 : +100
-                    )
-                    
-
-                    Spacer()
-                    
-                    GeometryReader{proxy in
-                        ScrollView(isPhotoTab ? .vertical : .horizontal,showsIndicators: false){
-                            HStack(alignment: .bottom, spacing:16){
-                                ForEach(0..<postIts.count,id: \.self){
-                                    index in
-                                    let isCenter = (centerIndex == index)
-                                    RoundedRectangle(cornerRadius: isCenter ? 16 : 6)
-                                        .fill(isCenter ? postIts[index].color : Color.gray)
-                                        .frame(width: isCenter ? 140 : 5,
-                                               height: isCenter ? 140 : 55)
-                                        .animation(.spring(response: 0.5,dampingFraction:0.7 ,blendDuration:0),value: isCenter)
-                                        .id(index)
-                                }
-                            }
-                            .scrollTargetLayout()
-                        }
-                        .scrollTargetBehavior(.viewAligned)
-                        .scrollPosition(id: $centerIndex, anchor: .center)
-                        .safeAreaPadding(.horizontal, proxy.size.width / 2 - 70)
-                        .sensoryFeedback(.selection,trigger: centerIndex)
-                    }.frame(height: 200)
+                        y: !isPhotoTab ? 150 : +150
+                    ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                 }
                 /*
                 GeometryReader{ geo in
