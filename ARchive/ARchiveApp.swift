@@ -11,7 +11,7 @@ import SwiftUI
 struct ARchiveApp: App {
     var body: some Scene {
         WindowGroup {
-            ContainerView()
+            OnboardingContainerView()
         }
     }
 }
