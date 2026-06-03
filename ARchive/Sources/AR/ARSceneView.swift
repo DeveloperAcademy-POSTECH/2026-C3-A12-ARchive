@@ -18,14 +18,35 @@ struct ARSceneView: View {
                 ARViewContainer(isMeshVisible: viewModel.showMesh)
                     .ignoresSafeArea()
                 
-                VStack {
+                VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()
-                        
-                        CircleButton(btnImg: "plus") {
-                            viewModel.isShowingContentView = true
+                        CircleButton(systemName: "line.3.horizontal.decrease") {
+                            // TODO: 필터링 로직
                         }
-                        .padding()
+                        .padding(.trailing, 4)
+                        
+                        CircleButton(systemName: viewModel.isMenuExpanded ? "xmark" : "plus") {
+                            viewModel.toggleMenu()
+                        }
+                        .padding(.trailing)
+                    }
+                    
+                    if viewModel.isMenuExpanded {
+                        CircleButton(systemName: "text.rectangle") {
+//                            viewModel.isShowingContentView = true
+                            viewModel.selectedDestination = .postIt
+                            viewModel.isMenuExpanded = false
+                        }
+                        .padding(.trailing)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        
+                        CircleButton(systemName: "photo") {
+                            viewModel.selectedDestination = .polaroid
+                            viewModel.isMenuExpanded = false
+                        }
+                        .padding(.trailing)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     
                     Spacer()
@@ -72,8 +93,13 @@ struct ARSceneView: View {
                     }
                 }
             }
-            .navigationDestination(isPresented: $viewModel.isShowingContentView) {
-                ContentView()
+            .navigationDestination(item: $viewModel.selectedDestination) { destination in
+                switch destination {
+                case .postIt:
+                    PostItCreateView()
+                case .polaroid:
+                    PolaroidCreateView()
+                }
             }
             .navigationBarHidden(true)
             

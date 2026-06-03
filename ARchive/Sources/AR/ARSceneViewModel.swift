@@ -15,7 +15,8 @@ class ARSceneViewModel {
     var dragOffset: CGSize = .zero
     var showConfirmAlert: Bool = false
     var pendingTransform: simd_float4x4? = nil
-    var isShowingContentView: Bool = false
+    var isMenuExpanded: Bool = false
+    var selectedDestination: CreateMode? = nil
     
     // 드래그가 끝났을 때의 로직 처리
     func handleDragEnded(at location: CGPoint) {
@@ -56,6 +57,12 @@ class ARSceneViewModel {
     func toggleMesh() {
         withAnimation {
             showMesh.toggle()
+        }
+    }
+    
+    func toggleMenu() {
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+            isMenuExpanded.toggle()
         }
     }
 }

@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct CircleButton: View {
-    let btnImg: String
+    let systemName: String
     var action: () -> Void
     
     var body: some View {
         Button(action: action) {
-            Image(systemName: btnImg)
+            Image(systemName: systemName)
                 .resizable()
                 .renderingMode(.template)
                 .scaledToFit()
@@ -39,7 +39,7 @@ struct CircleButton: View {
 }
 
 #Preview {
-    CircleButton(btnImg: "plus") {
+    CircleButton(systemName: "plus") {
         
     }
 }
