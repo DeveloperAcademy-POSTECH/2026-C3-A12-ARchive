@@ -16,6 +16,8 @@ struct ARSceneView: View {
     @State private var showConfirmAlert: Bool = false
     @State private var pendingTransform: simd_float4x4? = nil
     
+    @State private var isShowingContentView = false
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -26,47 +28,28 @@ struct ARSceneView: View {
                     HStack {
                         Spacer()
                         
-                        NavigationLink(destination: ContentView()) {
-    //                        ContentView()
-    //                    } label: {
-                            Text("+")
-                                .padding()
-                                .background(Color.yellow)
-                                .foregroundColor(.black)
-                                .cornerRadius(10)
-                        }
-    //                    Button(action: {
-    //                        NavigationLink {
-    //                            ContentView()
-    //                        } label: {
-    //                            Text("􀅼")
-    //                                .padding()
-    //                                .background(Color.yellow)
-    //                                .foregroundColor(.black)
-    //                                .cornerRadius(10)
-    //                        }
-    //                    }) {
-    //                        Text("􀅼")
-    //                    }
-                        
-                        Button(action: {
-                            withAnimation {
-                                showMesh.toggle()
-                            }
-                        }) {
-                            Text(showMesh ? "Mesh OFF" : "Mesh ON")
-                                .font(.headline)
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 10)
-                                .background(showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
-                                .foregroundColor(.white)
-                                .cornerRadius(20)
-                                .shadow(radius: 5)
+                        CircleButton(btnImg: "plus") {
+                            isShowingContentView = true
                         }
                         .padding()
                     }
                     
                     Spacer()
+                    
+                    Button(action: {
+                        withAnimation {
+                            showMesh.toggle()
+                        }
+                    }) {
+                        Text(showMesh ? "Mesh OFF" : "Mesh ON")
+                            .font(.headline)
+                            .padding(.horizontal, 20)
+                            .padding(.vertical, 10)
+                            .background(showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
+                            .foregroundColor(.white)
+                            .cornerRadius(20)
+                            .shadow(radius: 5)
+                    }
                     
                     if showMesh {
                         VStack(spacing: 20) {
@@ -104,7 +87,11 @@ struct ARSceneView: View {
                     }
                 }
             }
+            .navigationDestination(isPresented: $isShowingContentView) {
+                ContentView()
+            }
             .navigationBarHidden(true)
+            
             .alert("선택된 위치에 부착하시겠습니까?", isPresented: $showConfirmAlert) {
                 Button("취소", role: .cancel) {
                     withAnimation(.spring()) {
