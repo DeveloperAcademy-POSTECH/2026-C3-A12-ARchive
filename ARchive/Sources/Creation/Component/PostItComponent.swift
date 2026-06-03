@@ -18,9 +18,10 @@ struct PostItComponent: View {
     
     var body: some View {
         VStack(alignment: .leading) {
-            Text(postItModel.text.isEmpty ? "" : postItModel.text)
+            Text(postItModel.text.isEmpty ? " " : postItModel.text)
                 .font(Font.SFProText.semibold.font(size: 20))
                 .foregroundStyle(convertedColor.textColor)
+                .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity, alignment: .leading)
             
             Spacer()
@@ -34,12 +35,14 @@ struct PostItComponent: View {
                 Text(postItModel.authorName)
             }
             .font(Font.SFProText.regular.font(size: 15))
+            .minimumScaleFactor(0.5)
             .foregroundColor(convertedColor.textColor)
         }
         .padding(24)
-        .frame(width: 300, height: 300, alignment: .leading)
+//        .frame(width: 300, height: 300, alignment: .leading)
         .background(convertedColor.color)
         .cornerRadius(18)
+        .aspectRatio(1, contentMode: .fit)
     }
 }
 

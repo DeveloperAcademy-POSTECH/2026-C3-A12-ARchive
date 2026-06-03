@@ -12,43 +12,42 @@ import ARKit
 @Observable
 class ARSceneViewModel {
     var showMesh: Bool = false
-    var dragOffset: CGSize = .zero
     var showConfirmAlert: Bool = false
     var pendingTransform: simd_float4x4? = nil
     var isMenuExpanded: Bool = false
     var selectedDestination: CreateMode? = nil
+    var isPostItReadyForPlacement: Bool = false {
+        didSet {
+            showMesh = isPostItReadyForPlacement
+        }
+    }
     
     // 드래그가 끝났을 때의 로직 처리
-    func handleDragEnded(at location: CGPoint) {
+    func handleDragEnded(at location: CGPoint) -> Bool {
         if let transform = ARManager.shared.getTransform(at: location) {
             pendingTransform = transform
             ARManager.shared.pauseSession()
             showConfirmAlert = true
+//            isPostItReadyForPlacement = false
+            return true
         } else {
             print("실패: 평면을 찾지 못함")
-            withAnimation(.spring()) {
-                dragOffset = .zero
-            }
+            return false
         }
     }
     
     // 알림창에서 '확인'을 눌렀을 때의 로직
     func confirmPlacement() {
-        withAnimation(.spring()) {
-            dragOffset = .zero
-        }
         if let transform = pendingTransform {
             ARManager.shared.placePostIt(at: transform)
         }
         pendingTransform = nil
+        isPostItReadyForPlacement = false
         ARManager.shared.resumeSession()
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직
     func cancelPlacement() {
-        withAnimation(.spring()) {
-            dragOffset = .zero
-        }
         pendingTransform = nil
         ARManager.shared.resumeSession()
     }

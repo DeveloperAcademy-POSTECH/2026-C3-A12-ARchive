@@ -11,6 +11,7 @@ import ARKit
 
 struct ARSceneView: View {
     @State var viewModel = ARSceneViewModel()
+    @State private var dragOffset: CGSize = .zero
     
     var body: some View {
         NavigationStack {
@@ -34,7 +35,6 @@ struct ARSceneView: View {
                     
                     if viewModel.isMenuExpanded {
                         CircleButton(systemName: "text.rectangle") {
-//                            viewModel.isShowingContentView = true
                             viewModel.selectedDestination = .postIt
                             viewModel.isMenuExpanded = false
                         }
@@ -50,53 +50,48 @@ struct ARSceneView: View {
                     }
                     
                     Spacer()
-                    
-                    Button(action: {
-                        viewModel.toggleMesh()
-                    }) {
-                        Text(viewModel.showMesh ? "Mesh OFF" : "Mesh ON")
-                            .font(.headline)
-                            .padding(.horizontal, 20)
-                            .padding(.vertical, 10)
-                            .background(viewModel.showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
-                            .foregroundColor(.white)
-                            .cornerRadius(20)
-                            .shadow(radius: 5)
-                    }
-                    
-                    if viewModel.showMesh {
-                        VStack(spacing: 20) {
-                            VStack(spacing: 8) {
-                                Image(systemName: "hand.tap")
-                                    .font(.system(size: 36))
-                                Text("원하는 위치에\n드래그해주세요")
-                                    .font(.title3).bold()
-                                    .multilineTextAlignment(.center)
-                            }
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
-                            
-                            StickyNoteThumbnailView()
-                                .offset(viewModel.dragOffset)
-                                .gesture(
-                                    DragGesture(coordinateSpace: .global)
-                                        .onChanged { value in
-                                            viewModel.dragOffset = value.translation
-                                        }
-                                        .onEnded { value in
-                                            viewModel.handleDragEnded(at: value.location)
-                                        }
-                                )
+                }
+                
+                if viewModel.isPostItReadyForPlacement {
+                    VStack(spacing: 20) {
+                        Spacer()
+                        VStack(spacing: 8) {
+                            Image(systemName: "hand.tap")
+                                .font(.system(size: 36))
+                            Text("원하는 위치에\n드래그해주세요")
+                                .font(.title3).bold()
+                                .multilineTextAlignment(.center)
                         }
-                        .padding(.bottom, 40)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
+                        
+                        PostItComponent(postItModel: PostItModel(text: "ㅇㅇ", authorName: "나나", dateString: "날짜", colorName: "yellow"))
+                            .frame(width: 100)
+                            .offset(dragOffset)
+                            .gesture(
+                                DragGesture(coordinateSpace: .global)
+                                    .onChanged { value in
+                                        dragOffset = value.translation
+                                    }
+                                    .onEnded { value in
+                                        let isSuccess = viewModel.handleDragEnded(at: value.location)
+                                        if !isSuccess {
+                                            withAnimation(.spring()) {
+                                                dragOffset = .zero
+                                            }
+                                        }
+                                    }
+                            )
                     }
+                    .padding(.bottom, 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
             .navigationDestination(item: $viewModel.selectedDestination) { destination in
                 switch destination {
                 case .postIt:
-                    PostItCreateView()
+//                    PostItCreateView()
+                    PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement)
                 case .polaroid:
                     PolaroidCreateView()
                 }
@@ -105,10 +100,12 @@ struct ARSceneView: View {
             
             .alert("선택된 위치에 부착하시겠습니까?", isPresented: $viewModel.showConfirmAlert) {
                 Button("취소", role: .cancel) {
+                    withAnimation(.spring()) { dragOffset = .zero }
                     viewModel.cancelPlacement()
                 }
                 
                 Button("확인") {
+                    withAnimation(.spring()) { dragOffset = .zero }
                     viewModel.confirmPlacement()
                 }
                 .foregroundStyle(.primary)
