@@ -10,18 +10,12 @@ import RealityKit
 import ARKit
 
 struct ARSceneView: View {
-    @State private var showMesh: Bool = false
-    @State private var dragOffset: CGSize = .zero
-    
-    @State private var showConfirmAlert: Bool = false
-    @State private var pendingTransform: simd_float4x4? = nil
-    
-    @State private var isShowingContentView = false
+    @State var viewModel = ARSceneViewModel()
     
     var body: some View {
         NavigationStack {
             ZStack {
-                ARViewContainer(isMeshVisible: showMesh)
+                ARViewContainer(isMeshVisible: viewModel.showMesh)
                     .ignoresSafeArea()
                 
                 VStack {
@@ -29,7 +23,7 @@ struct ARSceneView: View {
                         Spacer()
                         
                         CircleButton(btnImg: "plus") {
-                            isShowingContentView = true
+                            viewModel.isShowingContentView = true
                         }
                         .padding()
                     }
@@ -37,21 +31,19 @@ struct ARSceneView: View {
                     Spacer()
                     
                     Button(action: {
-                        withAnimation {
-                            showMesh.toggle()
-                        }
+                        viewModel.toggleMesh()
                     }) {
-                        Text(showMesh ? "Mesh OFF" : "Mesh ON")
+                        Text(viewModel.showMesh ? "Mesh OFF" : "Mesh ON")
                             .font(.headline)
                             .padding(.horizontal, 20)
                             .padding(.vertical, 10)
-                            .background(showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
+                            .background(viewModel.showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
                             .foregroundColor(.white)
                             .cornerRadius(20)
                             .shadow(radius: 5)
                     }
                     
-                    if showMesh {
+                    if viewModel.showMesh {
                         VStack(spacing: 20) {
                             VStack(spacing: 8) {
                                 Image(systemName: "hand.tap")
@@ -64,21 +56,14 @@ struct ARSceneView: View {
                             .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
                             
                             StickyNoteThumbnailView()
-                                .offset(dragOffset)
+                                .offset(viewModel.dragOffset)
                                 .gesture(
                                     DragGesture(coordinateSpace: .global)
                                         .onChanged { value in
-                                            dragOffset = value.translation
+                                            viewModel.dragOffset = value.translation
                                         }
                                         .onEnded { value in
-                                            if let transform = ARManager.shared.getTransform(at: value.location) {
-                                                pendingTransform = transform
-                                                ARManager.shared.pauseSession()
-                                                showConfirmAlert = true
-                                            } else {
-                                                print("실패: 평면을 찾지 못함")
-                                            }
-                                            showConfirmAlert = true
+                                            viewModel.handleDragEnded(at: value.location)
                                         }
                                 )
                         }
@@ -87,29 +72,18 @@ struct ARSceneView: View {
                     }
                 }
             }
-            .navigationDestination(isPresented: $isShowingContentView) {
+            .navigationDestination(isPresented: $viewModel.isShowingContentView) {
                 ContentView()
             }
             .navigationBarHidden(true)
             
-            .alert("선택된 위치에 부착하시겠습니까?", isPresented: $showConfirmAlert) {
+            .alert("선택된 위치에 부착하시겠습니까?", isPresented: $viewModel.showConfirmAlert) {
                 Button("취소", role: .cancel) {
-                    withAnimation(.spring()) {
-                        dragOffset = .zero
-                    }
-                    pendingTransform = nil
-                    ARManager.shared.resumeSession()
+                    viewModel.cancelPlacement()
                 }
                 
                 Button("확인") {
-                    withAnimation(.spring()) {
-                        dragOffset = .zero
-                    }
-                    if let transform = pendingTransform {
-                        ARManager.shared.placePostIt(at: transform)
-                    }
-                    pendingTransform = nil
-                    ARManager.shared.resumeSession()
+                    viewModel.confirmPlacement()
                 }
                 .foregroundStyle(.primary)
                 
