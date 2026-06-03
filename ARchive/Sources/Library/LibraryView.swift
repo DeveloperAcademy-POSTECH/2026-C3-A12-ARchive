@@ -93,28 +93,7 @@ struct LibraryView: View {
                     } //이부분 간소화할 수 있는지 검토 (Tapgesture)
                 }
                 .padding(.bottom, 10)
-                /*
-                HStack(spacing:30){
-                    VStack(spacing: 8){
-                        Text("포스트잇")
-                            .font(.title3.bold())
-                            .foregroundStyle(!isPhotoTab ? .white : .gray)
-                        Rectangle()
-                            .fill(!isPhotoTab ? Color.white : Color.clear)
-                            .frame(width: 100, height: 2)
-                    }.onTapGesture {switchTab(toPhoto: false)}
-                    VStack(spacing: 8){
-                        Text("사진")
-                            .font(.title3.bold())
-                            .foregroundStyle(!isPhotoTab ? .white : .gray)
-                        Rectangle()
-                            .fill(!isPhotoTab ? Color.clear : Color.white)
-                            .frame(width: 60, height: 2)
-                    }.onTapGesture {switchTab(toPhoto: true)}
-                }
-                .padding(.bottom, 20)
-                .padding(.trailing,200)
-                 */
+                
                 
                 //MARK: 1.3 서치바
                 SearchBar(searchText: $searchKeyword)
@@ -179,103 +158,7 @@ struct LibraryView: View {
                         y: !isPhotoTab ? 150 : +150
                     ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                 }
-                /*
-                GeometryReader{ geo in
-                    VStack(spacing: 10){
-                        //내용
-                        VStack(spacing: 10){
-                            Text(postIts[currentIndex].content)
-                                .font(.title3.bold())
-                                .foregroundStyle(.white)
-                            Text(postIts[currentIndex].date)
-                                .font(.title3)
-                                .foregroundStyle(.gray)
-                        }
-                        .offset(
-                            x: !isPhotoTab ? 0 : -60,
-                            y: !isPhotoTab ? 0 : +100
-                        )
-                        Spacer()
-                        if !isPhotoTab{
-                            Image(systemName: "chevron.up.2")
-                                .font(.title2)
-                                .foregroundStyle(.white)
-                        }
-                        //다이얼이랑 포스트잇 묶음
-                        ZStack(alignment: .bottom){
-                            //다이얼 눈금
-                            ScrollView(.horizontal, showsIndicators: false){
-                                HStack(spacing: 12) {
-                                    ForEach(0..<postIts.count, id: \.self) { i in
-                                        Rectangle()
-                                            .fill(Color.gray.opacity(0.6))
-                                            .frame(width: 2, height: 50)
-                                        //스크롤뷰에게 눈금의 인덱스 전달
-                                            .id(i)
-                                    }
-                                }
-                                .scrollTargetLayout()
-                            }
-                            .safeAreaPadding(.horizontal,(geo.size.width/2)-1)
-                            .scrollTargetBehavior(.viewAligned)
-                            .scrollPosition(id:$scrollID)
-                            .sensoryFeedback(.selection,trigger:scrollID)
-                            //포스트잇 카테고리
-                            ZStack{
-                                if !isPhotoTab{
-                                    if !isBigPostIt{
-                                        RoundedRectangle(cornerRadius: 20)
-                                            .fill(postIts[currentIndex].color)
-                                            .matchedGeometryEffect(id: "postIt", in: animation)
-                                            .onTapGesture {
-                                                withAnimation(.spring(response:0.6, dampingFraction: 0.9, blendDuration: 0.75)){
-                                                    isBigPostIt=true
-                                                }
-                                            }
-                                    }else{
-                                        Color.clear
-                                    }
-                                }else{ //사진 카테고리
-                                    if !isBigPhoto{
-                                        RoundedRectangle(cornerRadius: 20)
-                                            .fill(.clear)
-                                            .matchedGeometryEffect(id: "photo", in: animation)
-                                            .overlay(
-                                                Image("sampleImage")
-                                                    .resizable()
-                                                //.scaledToFit()
-                                                    .frame(width:130,height:130)
-                                                    .padding(30)
-                                            )
-                                            .onTapGesture {
-                                                withAnimation(.spring(response:0.6, dampingFraction: 0.9,blendDuration: 0.6)){
-                                                    isBigPhoto = true
-                                                }
-                                            }
-                                    }else {
-                                        Color.clear
-                                    }
-                                }
-                            }
-                            .frame(width:130,height:130)
-                            .onTapGesture{
-                                
-                            }
-                            .rotationEffect(.degrees(isPhotoTab ? 90 : 0))
-                        } //다이얼&포스트잇 묶음
-                        .safeAreaPadding(.horizontal,(geo.size.width/2)-1)
-                        .scrollTargetBehavior(.viewAligned)
-                        .scrollPosition(id:$scrollID)
-                        .frame(width: geo.size.width)
-                        .rotationEffect(.degrees(isPhotoTab ? -90 : 0))
-                        .offset(
-                            x: isPhotoTab ? (geo.size.width/2)-50 : 0,
-                            y: isPhotoTab ? (geo.size.height/2)-330 : (geo.size.height/2)-200
-                        )
-                    }
-                    .frame(maxWidth: .infinity,alignment: .center)
-                    .padding(.bottom,60)
-                }*/
+                
                 //MARK: 1.5하단 네비게이션 탭바 자리
                 RoundedRectangle(cornerRadius: 30)
                     .frame(width:170,height:70)
