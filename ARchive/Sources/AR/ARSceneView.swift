@@ -93,7 +93,7 @@ struct ARSceneView: View {
 //                    PostItCreateView()
                     PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement)
                 case .polaroid:
-                    PolaroidCreateView()
+                    PolaroidCreateView(initialImage: UIImage(systemName: "photo") ?? UIImage())
                 }
             }
             .navigationBarHidden(true)
