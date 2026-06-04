@@ -1,38 +1,31 @@
-//
-//  ARViewContainer.swift
-//  ARchive
-//
-//  Created by 김나영 on 5/31/26.
-//
-
+// ARViewContainer.swift
 import SwiftUI
 import RealityKit
-import ARKit
+internal import ARKit
 
-// MARK: RealityKit과 ARKit을 연결하는 틀 (LiDAR 전용)
 struct ARViewContainer: UIViewRepresentable {
     let isMeshVisible: Bool
     
-    class Coordinator: NSObject, ARCoachingOverlayViewDelegate {
-        func coachingOverlayViewDidDeactivate(_ coachingOverlayView: ARCoachingOverlayView) {
-            print("공간 인식 완료 -> 코칭 뷰 종료")
-        }
-    }
-    
-    func makeCoordinator() -> Coordinator {
-        return Coordinator()
-    }
-    
     func makeUIView(context: Context) -> ARView {
+        // 🔥 [매우 중요] 이미 캐싱된 엔진 인스턴스가 있다면 파괴하지 않고 그대로 복귀!
+        // 이 처리가 되어야 SwiftUI 상태가 변해도 내 3D 좌표 세계관이 초기화되지 않습니다.
+        if let existingView = ARManager.shared.arView {
+            return existingView
+        }
+
         let arView = ARView(frame: .zero)
         arView.automaticallyConfigureSession = false
+        
+        // 사령탑 매니저에게 실시간 데이터 중계 전권 위임
+        arView.session.delegate = ARManager.shared
+        ARManager.shared.setupSessionIDObservation(for: arView.session)
         
         ARManager.shared.arView = arView
         runARSession(on: arView)
         updateDebugOptions(on: arView)
-        setupCoachingOverlay(for: arView, context: context)
         
-//        arView.environment.sceneUnderstanding.options.insert(.occlusion)
+        // ❌ 일반 기기의 공간 오차 파묻힘 현상 디버깅을 위해 차폐 옵션(occlusion)은 과감히 제외합니다.
+        // arView.environment.sceneUnderstanding.options.insert(.occlusion)
         
         return arView
     }
@@ -44,24 +37,16 @@ struct ARViewContainer: UIViewRepresentable {
     private func runARSession(on arView: ARView) {
         let configuration = ARWorldTrackingConfiguration()
         
-        // 바닥과 벽면 평면 감지 활성화
-        configuration.planeDetection = [.horizontal, .vertical]
+        // 🔥 멀티유저 협업 매칭 모듈 전격 가동 스위치 오픈!
+            configuration.isCollaborationEnabled = true
         
-        // Pro 기기용 Scene Reconstruction 및 디버그 옵션 적용 (LiDAR)
+        configuration.planeDetection = [.horizontal, .vertical]
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
             configuration.sceneReconstruction = .mesh
         }
         
-        if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) {
-            // 지원 가능하면 깊이까지 정밀 인식
-            configuration.frameSemantics.insert(.personSegmentationWithDepth)
-        } else if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentation) {
-            // 지원 안되면 일반 personSegmentation
-            configuration.frameSemantics.insert(.personSegmentation)
-        }
-        
-        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
-        arView.session.run(configuration, options: runOptions)
+        // 🚨 [수정] 부드러운 지도 조각 누적 병합을 위해 기존 세션을 강제 파괴하는 옵션([.resetTracking])은 지워버립니다.
+        arView.session.run(configuration, options: [])
     }
     
     private func updateDebugOptions(on arView: ARView) {
@@ -72,23 +57,5 @@ struct ARViewContainer: UIViewRepresentable {
                 arView.debugOptions.remove(.showSceneUnderstanding)
             }
         }
-    }
-    
-    private func setupCoachingOverlay(for arView: ARView, context: Context) {
-        let coachingOverlay = ARCoachingOverlayView()
-        
-        coachingOverlay.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        
-        // TODO: 어떤 걸 인식할 때까지 코칭뷰를 띄워야할까?
-        // [.anyPlane, .tracking, .horizontalPlane, .verticalPlane, .geoTracking]
-        coachingOverlay.goal = .anyPlane
-        coachingOverlay.session = arView.session
-        
-        coachingOverlay.delegate = context.coordinator
-        
-        arView.addSubview(coachingOverlay)
-        
-        // MARK: 빼야함..?ㅜ
-//        coachingOverlay.setActive(true, animated: true)
     }
 }

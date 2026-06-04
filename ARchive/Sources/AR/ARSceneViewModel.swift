@@ -7,7 +7,7 @@
 
 import Foundation
 import SwiftUI
-import ARKit
+internal import ARKit
 
 @Observable
 class ARSceneViewModel {
@@ -26,7 +26,6 @@ class ARSceneViewModel {
     func handleDragEnded(at location: CGPoint) -> Bool {
         if let transform = ARManager.shared.getTransform(at: location) {
             pendingTransform = transform
-            ARManager.shared.pauseSession()
             showConfirmAlert = true
 //            isPostItReadyForPlacement = false
             return true
@@ -43,13 +42,11 @@ class ARSceneViewModel {
         }
         pendingTransform = nil
         isPostItReadyForPlacement = false
-        ARManager.shared.resumeSession()
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직
     func cancelPlacement() {
         pendingTransform = nil
-        ARManager.shared.resumeSession()
     }
     
     // Mesh 토글 로직

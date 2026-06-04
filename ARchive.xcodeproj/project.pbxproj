@@ -274,6 +274,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ARchive/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "AR 공간 스캔 및 실시간 사진 촬영을 위해 카메라 권한이 필요합니다.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "필요해요";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩 권한이 필요합니다.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -327,6 +328,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ARchive/Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "AR 공간 스캔 및 실시간 사진 촬영을 위해 카메라 권한이 필요합니다.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "필요해요";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩 권한이 필요합니다.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
