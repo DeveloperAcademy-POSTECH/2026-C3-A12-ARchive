@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Photos
 
 struct PolaroidGalleryView: View {
     
@@ -46,40 +47,34 @@ struct PolaroidGalleryView: View {
                 .padding(.bottom, 22)
                 
                 // 갤러리 그리드 레이아웃
-                ScrollView {
-                    LazyVGrid(columns: columns, spacing: 2) {
-                        ForEach (0..<dummyPhotos.count + 1, id: \.self) { index in
-                            // 첫 번째 칸은 카메라 버튼
-                            if index == 0 {
-                                Button {
-                                    showCamera = true
-                                } label: {
-                                    ZStack {
-                                        Rectangle()
-                                            .aspectRatio(1, contentMode: .fit)
-                                            .foregroundColor(.gray)
-                                        Image(systemName: "camera.fill")
-                                            .font(.SFProText.heavy.font(size: 32))
-                                            .foregroundStyle(.white)
-                                    }
-                                }
-                            // 나머지는 불러온 사진으로
-                            } else {
-                                Color.gray
-                                    .aspectRatio(1, contentMode: .fit)
-                            }
-                        }
-                    }
-                }
+//                ScrollView {
+//                    LazyVGrid(columns: columns, spacing: 2) {
+//                        ForEach (0..<dummyPhotos.count + 1, id: \.self) { index in
+//                            // 첫 번째 칸은 카메라 버튼
+//                            if index == 0 {
+//                                Button {
+//                                    showCamera = true
+//                                } label: {
+//                                    ZStack {
+//                                        Rectangle()
+//                                            .aspectRatio(1, contentMode: .fit)
+//                                            .foregroundColor(.gray)
+//                                        Image(systemName: "camera.fill")
+//                                            .font(.SFProText.heavy.font(size: 32))
+//                                            .foregroundStyle(.white)
+//                                    }
+//                                }
+//                            // 나머지는 불러온 사진으로
+//                            } else {
+//                                Color.gray
+//                                    .aspectRatio(1, contentMode: .fit)
+//                            }
+//                        }
+//                    }
+//                }
             }
             .padding(.horizontal, 6)
             .padding(.top, 52)
-        }
-        .sheet(isPresented: $showCamera) {
-            ImagePicker(image: $capturedImage, isShown: $showCamera)
-        }
-        .onChange(of: capturedImage) { newImage in
-            selectedImage = newImage
         }
     }
 }
@@ -102,17 +97,6 @@ class ImagePickerCoordinator: NSObject, UINavigationControllerDelegate, UIImageP
     }
 }
 
-// UIViewControllerRepresentable로 UIKit을 SwiftUI에서 사용할 수 있음
-//struct ImagePicker: UIViewControllerRepresentable {
-//    func makeUIViewController(context: Context) -> UIImagePickerController {
-//        let picker = UIImagePickerController()
-//        // .photoLibrary로 바꾸면 갤러리가 됨
-//        picker.sourceType = .camera
-//        return picker
-//    }
-//    
-//    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-//}
 struct ImagePicker: UIViewControllerRepresentable {
     typealias Coordinator = ImagePickerCoordinator
     

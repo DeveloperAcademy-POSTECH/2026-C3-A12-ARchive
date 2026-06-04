@@ -2,17 +2,18 @@
 //  EditView.swift
 //  ARchive
 //
-//  Created by Jeong Eunho on 6/1/26.
+//  Created by Jeong Eunho on 6/3/26.
 //
+
+//사진, 포스트잇 공통 에딧뷰
 
 import SwiftUI
 
-struct EditPostItView: View {
+struct EditView: View {
     @State private var isEditing = false
     @FocusState private var isInputActive: Bool
-    @Binding var isBigPostIt: Bool
-    @Binding var text: String
-    var postColor: Color
+    @Binding var toEditView: Bool
+    @Binding var content: PostItData
     
     // 부모뷰의 네임스페이스를 전달받는 변수
     var animation: Namespace.ID
@@ -22,7 +23,7 @@ struct EditPostItView: View {
             //배경 레이어
             Color.black
                 .ignoresSafeArea()
-                //ontapgesture 제거. 검정 화면 눌러도 뒤로 갈 수 있게 할까?
+                //ontapgesture 제거 (넣을까?_물어보기)
             
             //포스트잇 본문 레이어
             VStack(spacing: 0) {
@@ -30,31 +31,30 @@ struct EditPostItView: View {
                 
                 ZStack(alignment: .top) {
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(postColor)
-                        .matchedGeometryEffect(id: "postIt", in: animation)
+                        .fill(content.color)
+                        //.matchedGeometryEffect(id: "postit", in: animation)
                         .shadow(radius: 20)
                         .onTapGesture {
                             isEditing = true
                             isInputActive = true
                         }
-                    
                     if isEditing {
-                        TextEditor(text: $text)
+                        TextEditor(text: $content.content)
                             .font(.title2.bold())
                             .foregroundColor(.black)
                             .padding(20)
                             .scrollContentBackground(.hidden)
                             .focused($isInputActive)
                     } else {
-                        Text(text)
+                        Text(content.content)
                             .font(.title2.bold())
                             .foregroundColor(.black)
                             .padding(28)
                     }
                 }
                 .frame(width: 320, height: 350)
-                .animation(.spring(), value: isInputActive)
-                
+                .animation(.spring(response: 0.5,dampingFraction: 0.8, blendDuration: 0), value: isInputActive)
+                Spacer()
             }
             HStack {
                 // 뒤로가기 버튼
@@ -67,23 +67,20 @@ struct EditPostItView: View {
                 .tint(.gray)
                 
                 Spacer()
-                
                 // 타이틀
                 VStack {
                     Text("기록수정")
-                        .font(.headline)
+                        .font(.title3)
                         .foregroundStyle(.white)
                 }
-                
                 Spacer()
-                
                 // 우측 버튼들
                 if isEditing {
                     Button("완료") {
                         isEditing = false
                         isInputActive = false
                     }
-                    .font(.headline)
+                    .font(.title3)
                     .buttonStyle(.borderedProminent)
                     .tint(.blue)
                     .buttonBorderShape(.capsule)
@@ -121,15 +118,9 @@ struct EditPostItView: View {
         isEditing = false //편집모드 해제
         isInputActive = false //키보드 해제
         withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 0)) {
-            isBigPostIt = false //큰 포스트잇 화면 해제
+            toEditView = false //큰 포스트잇 화면 해제
         }
     }
 }
-//시계 다이얼 말고 캐러샐로 해보자잉.
 
-struct EditPhotoView: View {
-    var body: some View {
-        
-    }
-}
 

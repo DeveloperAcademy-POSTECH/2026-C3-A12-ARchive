@@ -32,7 +32,7 @@ struct ARViewContainer: UIViewRepresentable {
         updateDebugOptions(on: arView)
         setupCoachingOverlay(for: arView, context: context)
         
-        arView.environment.sceneUnderstanding.options.insert(.occlusion)
+//        arView.environment.sceneUnderstanding.options.insert(.occlusion)
         
         return arView
     }

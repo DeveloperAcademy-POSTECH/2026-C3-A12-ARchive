@@ -11,6 +11,8 @@ struct PostItCreateView: View {
     
     @StateObject private var viewModel = PostItCreateViewModel()
     @FocusState private var isFocused: Bool
+    @Binding var isReadyForPlacement: Bool
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         NavigationStack {
@@ -26,6 +28,7 @@ struct PostItCreateView: View {
                                     colorName: viewModel.currentPostItModel.colorName
                                 )
                     )
+                    .frame(width: 300)
                     
                     ZStack(alignment: .topLeading) {
                         if viewModel.contentText.isEmpty {
@@ -60,6 +63,8 @@ struct PostItCreateView: View {
                         )
                         print("포스트잇 저장하기")
                         isFocused = false
+                        isReadyForPlacement = true
+                        dismiss()
                     } label: {
                         Image(systemName: "checkmark")
                     }
@@ -100,5 +105,5 @@ struct PostItCreateView: View {
 }
 
 #Preview {
-    PostItCreateView()
+//    PostItCreateView()
 }

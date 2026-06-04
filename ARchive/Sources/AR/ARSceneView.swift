@@ -10,119 +10,117 @@ import RealityKit
 import ARKit
 
 struct ARSceneView: View {
-    @State private var showMesh: Bool = false
+    @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
     
-    @State private var showConfirmAlert: Bool = false
-    @State private var pendingTransform: simd_float4x4? = nil
+    //
+    @State private var showPhotoAlert = false
+    @State private var selectedImage = UIImage()
     
     var body: some View {
         NavigationStack {
             ZStack {
-                ARViewContainer(isMeshVisible: showMesh)
+                ARViewContainer(isMeshVisible: viewModel.showMesh)
                     .ignoresSafeArea()
                 
-                VStack {
+                VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()
-                        
-                        NavigationLink(destination: ContentView()) {
-    //                        ContentView()
-    //                    } label: {
-                            Text("+")
-                                .padding()
-                                .background(Color.yellow)
-                                .foregroundColor(.black)
-                                .cornerRadius(10)
+                        CircleButton(systemName: "line.3.horizontal.decrease") {
+                            // TODO: 필터링 로직
                         }
-    //                    Button(action: {
-    //                        NavigationLink {
-    //                            ContentView()
-    //                        } label: {
-    //                            Text("􀅼")
-    //                                .padding()
-    //                                .background(Color.yellow)
-    //                                .foregroundColor(.black)
-    //                                .cornerRadius(10)
-    //                        }
-    //                    }) {
-    //                        Text("􀅼")
-    //                    }
+                        .padding(.trailing, 4)
                         
-                        Button(action: {
-                            withAnimation {
-                                showMesh.toggle()
-                            }
-                        }) {
-                            Text(showMesh ? "Mesh OFF" : "Mesh ON")
-                                .font(.headline)
-                                .padding(.horizontal, 20)
-                                .padding(.vertical, 10)
-                                .background(showMesh ? Color.red.opacity(0.8) : Color.blue.opacity(0.8))
-                                .foregroundColor(.white)
-                                .cornerRadius(20)
-                                .shadow(radius: 5)
+                        CircleButton(systemName: viewModel.isMenuExpanded ? "xmark" : "plus") {
+                            viewModel.toggleMenu()
                         }
-                        .padding()
+                        .padding(.trailing)
+                    }
+                    
+                    if viewModel.isMenuExpanded {
+                        CircleButton(systemName: "text.rectangle") {
+                            viewModel.selectedDestination = .postIt
+                            viewModel.isMenuExpanded = false
+                        }
+                        .padding(.trailing)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        
+                        CircleButton(systemName: "photo") {
+//                            viewModel.selectedDestination = .polaroid
+                            viewModel.isMenuExpanded = false
+                            showPhotoAlert = true
+                        }
+                        .padding(.trailing)
+                        .transition(.move(edge: .top).combined(with: .opacity))
                     }
                     
                     Spacer()
-                    
-                    if showMesh {
-                        VStack(spacing: 20) {
-                            VStack(spacing: 8) {
-                                Image(systemName: "hand.tap")
-                                    .font(.system(size: 36))
-                                Text("원하는 위치에\n드래그해주세요")
-                                    .font(.title3).bold()
-                                    .multilineTextAlignment(.center)
-                            }
-                            .foregroundColor(.white)
-                            .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
-                            
-                            StickyNoteThumbnailView()
-                                .offset(dragOffset)
-                                .gesture(
-                                    DragGesture(coordinateSpace: .global)
-                                        .onChanged { value in
-                                            dragOffset = value.translation
-                                        }
-                                        .onEnded { value in
-                                            if let transform = ARManager.shared.getTransform(at: value.location) {
-                                                pendingTransform = transform
-                                                ARManager.shared.pauseSession()
-                                                showConfirmAlert = true
-                                            } else {
-                                                print("실패: 평면을 찾지 못함")
-                                            }
-                                            showConfirmAlert = true
-                                        }
-                                )
+                }
+                
+                if viewModel.isPostItReadyForPlacement {
+                    VStack(spacing: 20) {
+                        Spacer()
+                        VStack(spacing: 8) {
+                            Image(systemName: "hand.tap")
+                                .font(.system(size: 36))
+                            Text("원하는 위치에\n드래그해주세요")
+                                .font(.title3).bold()
+                                .multilineTextAlignment(.center)
                         }
-                        .padding(.bottom, 40)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
+                        
+                        PostItComponent(postItModel: PostItModel(text: "ㅇㅇ", authorName: "나나", dateString: "날짜", colorName: "yellow"))
+                            .frame(width: 100)
+                            .offset(dragOffset)
+                            .gesture(
+                                DragGesture(coordinateSpace: .global)
+                                    .onChanged { value in
+                                        dragOffset = value.translation
+                                    }
+                                    .onEnded { value in
+                                        let isSuccess = viewModel.handleDragEnded(at: value.location)
+                                        if !isSuccess {
+                                            withAnimation(.spring()) {
+                                                dragOffset = .zero
+                                            }
+                                        }
+                                    }
+                            )
                     }
+                    .padding(.bottom, 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .background (
+                PhotoSelectionTrigger(isPresented: $showPhotoAlert, selectedImage: $selectedImage)
+            )
+            .navigationDestination(item: $viewModel.selectedDestination) { destination in
+                switch destination {
+                case .postIt:
+//                    PostItCreateView()
+                    PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement)
+                case .polaroid:
+                    PolaroidCreateView(initialImage: selectedImage)
                 }
             }
             .navigationBarHidden(true)
-            .alert("선택된 위치에 부착하시겠습니까?", isPresented: $showConfirmAlert) {
+            
+            .onChange(of: selectedImage) { oldValue, newValue in
+                if newValue != UIImage() {
+                    viewModel.selectedDestination = .polaroid
+                }
+            }
+            
+            .alert("선택된 위치에 부착하시겠습니까?", isPresented: $viewModel.showConfirmAlert) {
                 Button("취소", role: .cancel) {
-                    withAnimation(.spring()) {
-                        dragOffset = .zero
-                    }
-                    pendingTransform = nil
-                    ARManager.shared.resumeSession()
+                    withAnimation(.spring()) { dragOffset = .zero }
+                    viewModel.cancelPlacement()
                 }
                 
                 Button("확인") {
-                    withAnimation(.spring()) {
-                        dragOffset = .zero
-                    }
-                    if let transform = pendingTransform {
-                        ARManager.shared.placePostIt(at: transform)
-                    }
-                    pendingTransform = nil
-                    ARManager.shared.resumeSession()
+                    withAnimation(.spring()) { dragOffset = .zero }
+                    viewModel.confirmPlacement()
                 }
                 .foregroundStyle(.primary)
                 

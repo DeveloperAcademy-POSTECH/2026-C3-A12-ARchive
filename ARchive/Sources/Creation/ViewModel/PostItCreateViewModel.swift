@@ -12,6 +12,7 @@ internal import Combine
 class PostItCreateViewModel: ObservableObject {
     @Published var contentText: String = ""
     @Published var selectedColor: PostItColor = .yellow
+    @Published var isConfirmed: Bool = false
     
     var isButtonDisabled: Bool {
         contentText.isEmpty
@@ -27,6 +28,8 @@ class PostItCreateViewModel: ObservableObject {
         }
     
     func savePostIt(locationData: Data, authorID: String, spaceID: UUID) {
+        isConfirmed = true
+        
         let finalUiModel = currentPostItModel
         
         // CloudKit 전송용
