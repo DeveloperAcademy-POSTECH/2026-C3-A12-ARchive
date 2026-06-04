@@ -11,7 +11,7 @@ import SwiftUI
 struct LibraryView: View {
     //애니메이션
     @State private var isPhotoTab = false //false:postIt, true:photo
-    @State private var isEditView = false
+    @State private var toEditView = false
     @State private var scrollID: Int? = 0
     @State private var selectedIndex: Int? = 0
     var currentIndex: Int {scrollID ?? 0}
@@ -38,13 +38,11 @@ struct LibraryView: View {
         }
     }()
     
-        let h_ActiveWidth: CGFloat = 140   // 중앙 큰 네모 너비
-        let h_ActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
+        let contentActiveWidth: CGFloat = 140   // 중앙 큰 네모 너비
+        let contentActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
+    
         let h_InactiveWidth: CGFloat = 8  // 주변 작은 네모 너비 (서 있는 작대기)
         let h_InactiveHeight: CGFloat = 60 // 주변 작은 네모 높이
-        
-        let v_ActiveWidth: CGFloat = 140  // 중앙 큰 네모 너비
-        let v_ActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
         let v_InactiveWidth: CGFloat = 60  // 주변 작은 네모 너비 (누운 작대기)
         let v_InactiveHeight: CGFloat = 8 // 주변 작은 네모 높이
     
@@ -100,18 +98,19 @@ struct LibraryView: View {
                                     RoundedRectangle(cornerRadius: isCenter ? 16 : 6)
                                     
                                         .fill(isCenter ? postIts[index].color : Color.gray)
+                                        //.matchedGeometryEffect(id: "postit", in: animation)
                                         .frame(
                                             width: isPhotoTab
-                                            ?(isCenter ? v_ActiveWidth: v_InactiveWidth)
-                                            :(isCenter ? h_ActiveWidth: h_InactiveWidth),
+                                            ?(isCenter ? contentActiveWidth: v_InactiveWidth)
+                                            :(isCenter ? contentActiveWidth: h_InactiveWidth),
                                             height: isPhotoTab
-                                            ?(isCenter ? v_ActiveHeight: v_InactiveHeight)
-                                            :(isCenter ? h_ActiveHeight: h_InactiveHeight)
+                                            ?(isCenter ? contentActiveHeight: v_InactiveHeight)
+                                            :(isCenter ? contentActiveHeight: h_InactiveHeight)
                                         )
-                                        
+                                    
                                         .onTapGesture {
-                                            isEditView = true
-                                        } //editview랑 연결
+                                            toEditView = true
+                                        } //editview로 이동
                                         .animation(.spring(response: 0.9,dampingFraction: 0.8,blendDuration:0.5),value:isCenter)
                                         .id(index)
                                 }
@@ -124,12 +123,13 @@ struct LibraryView: View {
                         .safeAreaPadding(
                             isPhotoTab ? .vertical : .horizontal,
                             isPhotoTab
-                            ? (proxy.size.height / 2-(v_ActiveHeight/2))
-                            : (proxy.size.width / 2-(h_ActiveWidth/2))
+                            ? (proxy.size.height / 2-(contentActiveHeight/2))
+                            : (proxy.size.width / 2-(contentActiveWidth/2))
                         )
                         //햅틱
                         .sensoryFeedback(.selection,trigger: centerIndex)
-                    }.offset(
+                    }
+                    .offset(
                         x: !isPhotoTab ? 0 : 0,
                         y: !isPhotoTab ? 330 : 0
                     )
@@ -147,6 +147,7 @@ struct LibraryView: View {
                         x: !isPhotoTab ? 0 : -60,
                         y: !isPhotoTab ? 150 : +200
                     ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
+                    
                 }
                 
                 //MARK: 1.5 하단 네비게이션 탭바 자리
@@ -156,11 +157,10 @@ struct LibraryView: View {
                     .frame(maxWidth: .infinity,alignment: .center)
             } //vstack end
             .padding(.horizontal,16)
+            
             //포스트잇 수정
-            if isEditView{
-                EditView(
-                    isEditView: $isEditView, text: Binding(get:{postIts[centerIndex ?? 0].content},set:{postIts[centerIndex ?? 0].content = $0}),postColor: postIts[centerIndex ?? 0].color, animation: animation
-                ).transition(.identity)
+            if toEditView {
+                EditView(toEditView: $toEditView, content: $postIts[centerIndex ?? 0], animation: animation)
             }
         }
     }

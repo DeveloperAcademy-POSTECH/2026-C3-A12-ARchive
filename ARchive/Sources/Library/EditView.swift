@@ -12,10 +12,8 @@ import SwiftUI
 struct EditView: View {
     @State private var isEditing = false
     @FocusState private var isInputActive: Bool
-    @Binding var isEditView: Bool
-    @Binding var text: String
-    
-    var postColor: Color
+    @Binding var toEditView: Bool
+    @Binding var content: PostItData
     
     // 부모뷰의 네임스페이스를 전달받는 변수
     var animation: Namespace.ID
@@ -33,22 +31,22 @@ struct EditView: View {
                 
                 ZStack(alignment: .top) {
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(postColor)
-                        .matchedGeometryEffect(id: "postIt", in: animation)
+                        .fill(content.color)
+                        //.matchedGeometryEffect(id: "postit", in: animation)
                         .shadow(radius: 20)
                         .onTapGesture {
                             isEditing = true
                             isInputActive = true
                         }
                     if isEditing {
-                        TextEditor(text: $text)
+                        TextEditor(text: $content.content)
                             .font(.title2.bold())
                             .foregroundColor(.black)
                             .padding(20)
                             .scrollContentBackground(.hidden)
                             .focused($isInputActive)
                     } else {
-                        Text(text)
+                        Text(content.content)
                             .font(.title2.bold())
                             .foregroundColor(.black)
                             .padding(28)
@@ -120,7 +118,7 @@ struct EditView: View {
         isEditing = false //편집모드 해제
         isInputActive = false //키보드 해제
         withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 0)) {
-            isEditView = false //큰 포스트잇 화면 해제
+            toEditView = false //큰 포스트잇 화면 해제
         }
     }
 }
