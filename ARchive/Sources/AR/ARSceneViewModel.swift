@@ -21,6 +21,8 @@ class ARSceneViewModel {
             showMesh = isPostItReadyForPlacement
         }
     }
+    var showPhotoAlert: Bool = false
+    var selectedImage:UIImage = UIImage()
     
     // 드래그가 끝났을 때의 로직 처리
     func handleDragEnded(at location: CGPoint) -> Bool {
