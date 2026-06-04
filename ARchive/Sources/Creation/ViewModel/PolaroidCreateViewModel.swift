@@ -13,6 +13,7 @@ class PolaroidCreateViewModel: ObservableObject {
     @Published var inputText: String = ""
     @Published var polaroidImage: UIImage = UIImage()
     @Published var showGallery: Bool = false
+    @Published var showInternalAlert = false
     
     let maxCharacterLimit: Int = 15
     

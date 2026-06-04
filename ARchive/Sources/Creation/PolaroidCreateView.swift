@@ -11,7 +11,7 @@ struct PolaroidCreateView: View {
     @StateObject private var viewModel = PolaroidCreateViewModel()
     var initialImage: UIImage
     
-    @State private var showInternalAlert = false
+//    @State private var showInternalAlert = false
     
     var body: some View {
         NavigationStack {
@@ -34,7 +34,7 @@ struct PolaroidCreateView: View {
                             .frame(width: 260, height: 260)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                showInternalAlert = true
+                                viewModel.showInternalAlert = true
                             }
                             .padding(.top, 45)
                         
@@ -92,7 +92,7 @@ struct PolaroidCreateView: View {
                 }
             }
             .background(
-                PhotoSelectionTrigger(isPresented: $showInternalAlert, selectedImage: $viewModel.polaroidImage)
+                PhotoSelectionTrigger(isPresented: $viewModel.showInternalAlert, selectedImage: $viewModel.polaroidImage)
             )
         }
     }

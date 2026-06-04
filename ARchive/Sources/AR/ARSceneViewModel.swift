@@ -15,6 +15,7 @@ class ARSceneViewModel {
     var showConfirmAlert: Bool = false
     var pendingTransform: simd_float4x4? = nil
     var isMenuExpanded: Bool = false
+    
     var selectedDestination: CreateMode? = nil
     var isPostItReadyForPlacement: Bool = false {
         didSet {
