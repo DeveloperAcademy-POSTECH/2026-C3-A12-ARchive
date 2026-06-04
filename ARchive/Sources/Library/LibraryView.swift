@@ -7,33 +7,25 @@
 
 import SwiftUI
 
-enum LibraryType{
-    case postIt
-    case photo
-}
-
-//MARK: 1. LibraryView
+//MARK: -LibraryView-
 struct LibraryView: View {
-    @State private var searchKeyword = ""
     //애니메이션
-    @State private var isPhotoTab = false //true:photo, false:postIt
-    @State private var isBigPostIt = false
-    @State private var isBigPhoto = false
+    @State private var isPhotoTab = false //false:postIt, true:photo
+    @State private var isEditView = false
+    @State private var scrollID: Int? = 0
+    @State private var selectedIndex: Int? = 0
+    var currentIndex: Int {scrollID ?? 0}
+    @State private var centerIndex: Int? = 0
     
-    @State private var postItText = ""
-    //for marchedGeomeryEffect
+    //for GeomeryEffect
     @Namespace private var animation
     //for keyboard
     @FocusState private var isInputActive: Bool
     
-    @State private var scrollID: Int? = 0
-    @State private var selectedIndex: Int? = 0
     
-    var currentIndex: Int {scrollID ?? 0}
-    @State private var centerIndex: Int? = 0
     
-    //테스트용 예시
     
+    //테스트용 예시 데이터
     @State private var postIts: [PostItData] = {
         let colors: [Color] = [.yellow, .green, .pink, .orange, .cyan]
         return (0..<30).map { i in
@@ -46,14 +38,12 @@ struct LibraryView: View {
         }
     }()
     
-    // 가로 모드일 때
         let h_ActiveWidth: CGFloat = 140   // 중앙 큰 네모 너비
         let h_ActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
         let h_InactiveWidth: CGFloat = 8  // 주변 작은 네모 너비 (서 있는 작대기)
         let h_InactiveHeight: CGFloat = 60 // 주변 작은 네모 높이
         
-        // 세로 모드일 때 (오른쪽 벽에 붙음)
-        let v_ActiveWidth: CGFloat = 140  // 중앙 큰 네모 너비 (누운 포스트잇)
+        let v_ActiveWidth: CGFloat = 140  // 중앙 큰 네모 너비
         let v_ActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
         let v_InactiveWidth: CGFloat = 60  // 주변 작은 네모 너비 (누운 작대기)
         let v_InactiveHeight: CGFloat = 8 // 주변 작은 네모 높이
@@ -80,7 +70,7 @@ struct LibraryView: View {
                     .buttonStyle(.glassProminent)
                     .tint(isPhotoTab ? .primary : .gray)
                     .onTapGesture{
-                        switchTab(toPhoto: false)
+                        isPhotoTab=false
                     }
                         
                     Button("사진"){
@@ -89,17 +79,11 @@ struct LibraryView: View {
                     .buttonStyle(.glassProminent)
                     .tint(isPhotoTab ? .gray : .primary)
                     .onTapGesture {
-                        switchTab(toPhoto: true)
-                    } //이부분 간소화할 수 있는지 검토 (Tapgesture)
-                }
+                        isPhotoTab=true
+                    }                 }
                 .padding(.bottom, 10)
                 
-                
-                //MARK: 1.3 서치바
-                SearchBar(searchText: $searchKeyword)
-                    .padding(.bottom,10)
-                
-                //MARK: 1.4 컨텐츠
+                //MARK: 1.3 컨텐츠
                 
                 ZStack(alignment:.top){
                     GeometryReader{proxy in
@@ -114,6 +98,7 @@ struct LibraryView: View {
                                     index in
                                     let isCenter = (centerIndex == index)
                                     RoundedRectangle(cornerRadius: isCenter ? 16 : 6)
+                                    
                                         .fill(isCenter ? postIts[index].color : Color.gray)
                                         .frame(
                                             width: isPhotoTab
@@ -124,7 +109,10 @@ struct LibraryView: View {
                                             :(isCenter ? h_ActiveHeight: h_InactiveHeight)
                                         )
                                         
-                                        .animation(.spring(response: 0.5,dampingFraction: 0.8,blendDuration:0),value:isCenter)
+                                        .onTapGesture {
+                                            isEditView = true
+                                        } //editview랑 연결
+                                        .animation(.spring(response: 0.9,dampingFraction: 0.8,blendDuration:0.5),value:isCenter)
                                         .id(index)
                                 }
                             }
@@ -139,12 +127,14 @@ struct LibraryView: View {
                             ? (proxy.size.height / 2-(v_ActiveHeight/2))
                             : (proxy.size.width / 2-(h_ActiveWidth/2))
                         )
+                        //햅틱
                         .sensoryFeedback(.selection,trigger: centerIndex)
                     }.offset(
                         x: !isPhotoTab ? 0 : 0,
-                        y: !isPhotoTab ? 300 : 0
+                        y: !isPhotoTab ? 330 : 0
                     )
                     .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.5),value: isPhotoTab)
+                    
                     VStack{
                         Text(postIts[centerIndex ?? 0].title)
                             .font(.largeTitle)
@@ -155,11 +145,11 @@ struct LibraryView: View {
                             .foregroundStyle(.white)
                     }.offset(
                         x: !isPhotoTab ? 0 : -60,
-                        y: !isPhotoTab ? 150 : +150
+                        y: !isPhotoTab ? 150 : +200
                     ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                 }
                 
-                //MARK: 1.5하단 네비게이션 탭바 자리
+                //MARK: 1.5 하단 네비게이션 탭바 자리
                 RoundedRectangle(cornerRadius: 30)
                     .frame(width:170,height:70)
                     .foregroundStyle(.white)
@@ -167,29 +157,15 @@ struct LibraryView: View {
             } //vstack end
             .padding(.horizontal,16)
             //포스트잇 수정
-            if isBigPostIt{
-                EditPostItView(
-                    isBigPostIt: $isBigPostIt, text: Binding(get:{postIts[currentIndex].content},set:{postIts[currentIndex].content = $0}),postColor: postIts[currentIndex].color, animation: animation
+            if isEditView{
+                EditView(
+                    isEditView: $isEditView, text: Binding(get:{postIts[centerIndex ?? 0].content},set:{postIts[centerIndex ?? 0].content = $0}),postColor: postIts[centerIndex ?? 0].color, animation: animation
                 ).transition(.identity)
             }
-            //사진 수정
-            if isBigPhoto{
-                EditPhotoView(
-                    
-                )
-            }
         }
     }
-    //애니메이션 함수
     //spring 애니메이션. response는 속도, dampingFraction은 출렁거리는 텐션을 바꿀 수 있음.
-    private func switchTab(toPhoto: Bool){
-        withAnimation(.spring(response: 0.75,dampingFraction:0.9,blendDuration:0.9)){
-            isPhotoTab = toPhoto
-        }
-    }
 }
-
-
 
 #Preview {
     LibraryView()

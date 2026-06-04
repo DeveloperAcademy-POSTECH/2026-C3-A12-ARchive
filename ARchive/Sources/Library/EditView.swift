@@ -5,13 +5,16 @@
 //  Created by Jeong Eunho on 6/3/26.
 //
 
+//사진, 포스트잇 공통 에딧뷰
+
 import SwiftUI
 
-struct EditPostItView: View {
+struct EditView: View {
     @State private var isEditing = false
     @FocusState private var isInputActive: Bool
-    @Binding var isBigPostIt: Bool
+    @Binding var isEditView: Bool
     @Binding var text: String
+    
     var postColor: Color
     
     // 부모뷰의 네임스페이스를 전달받는 변수
@@ -37,7 +40,6 @@ struct EditPostItView: View {
                             isEditing = true
                             isInputActive = true
                         }
-                    
                     if isEditing {
                         TextEditor(text: $text)
                             .font(.title2.bold())
@@ -53,8 +55,7 @@ struct EditPostItView: View {
                     }
                 }
                 .frame(width: 320, height: 350)
-                //.offset(y: isInputActive ? -50 : 0)
-                .animation(.spring(), value: isInputActive)
+                .animation(.spring(response: 0.5,dampingFraction: 0.8, blendDuration: 0), value: isInputActive)
                 Spacer()
             }
             HStack {
@@ -68,23 +69,20 @@ struct EditPostItView: View {
                 .tint(.gray)
                 
                 Spacer()
-                
                 // 타이틀
                 VStack {
                     Text("기록수정")
-                        .font(.headline)
+                        .font(.title3)
                         .foregroundStyle(.white)
                 }
-                
                 Spacer()
-                
                 // 우측 버튼들
                 if isEditing {
                     Button("완료") {
                         isEditing = false
                         isInputActive = false
                     }
-                    .font(.headline)
+                    .font(.title3)
                     .buttonStyle(.borderedProminent)
                     .tint(.blue)
                     .buttonBorderShape(.capsule)
@@ -122,14 +120,9 @@ struct EditPostItView: View {
         isEditing = false //편집모드 해제
         isInputActive = false //키보드 해제
         withAnimation(.spring(response: 0.8, dampingFraction: 0.5, blendDuration: 0)) {
-            isBigPostIt = false //큰 포스트잇 화면 해제
+            isEditView = false //큰 포스트잇 화면 해제
         }
     }
 }
 
 
-struct EditPhotoView: View {
-    var body: some View {
-        Text("EditPhotoView")
-    }
-}
