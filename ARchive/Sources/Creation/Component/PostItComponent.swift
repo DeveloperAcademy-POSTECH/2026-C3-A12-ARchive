@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct PostItComponent: View {
-    
     let postItModel : PostItModel
     
     // 나중에 CloudKit에는 컬러 이름으로 저장하면 다시 매칭해주는게 필요함

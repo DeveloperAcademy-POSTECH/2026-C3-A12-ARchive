@@ -178,7 +178,7 @@ struct ElementCreateView: View {
                     .font(Font.custom("SFProText-regular", size: 11))
                     .foregroundStyle(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
                     .frame(width: 250, alignment: .trailing)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, 20)
             }
             .frame(width: 300, height: 420)
         }

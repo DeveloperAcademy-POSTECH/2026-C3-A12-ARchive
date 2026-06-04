@@ -22,6 +22,11 @@ class ARSceneViewModel {
             showMesh = isPostItReadyForPlacement
         }
     }
+    var isPolaroidReadyForPlacement: Bool = false {
+        didSet {
+            showMesh = isPolaroidReadyForPlacement
+        }
+    }
     var showPhotoAlert: Bool = false
     var selectedImage:UIImage = UIImage()
     
