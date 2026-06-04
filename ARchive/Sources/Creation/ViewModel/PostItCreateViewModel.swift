@@ -27,7 +27,7 @@ class PostItCreateViewModel: ObservableObject {
             )
         }
     
-    func savePostIt(locationData: Data, authorID: String, spaceID: UUID) {
+    func savePostIt(anchorID: UUID, authorID: String, spaceID: UUID) {
         isConfirmed = true
         
         let finalUiModel = currentPostItModel
@@ -37,7 +37,7 @@ class PostItCreateViewModel: ObservableObject {
             id: UUID(),
             nickName: finalUiModel.authorName,
             content: .postIt(text: finalUiModel.text, colorHex: finalUiModel.colorName),
-            locationData: locationData,
+            anchorID: anchorID,
             createdAt: Date(),
             updatedAt: Date(),
             authorID: authorID,
