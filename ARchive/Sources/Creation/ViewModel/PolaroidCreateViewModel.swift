@@ -29,7 +29,7 @@ class PolaroidCreateViewModel: ObservableObject {
         )
     }
     
-    func savePolaroidToCloudKit(locationData: Data, authorID: String, spaceID: UUID) {
+    func savePolaroidToCloudKit(anchorID: UUID, authorID: String, spaceID: UUID) {
             // 이미지를 0과 1의 바이너리 Data 포맷으로 압축 변환
             guard let imageData = polaroidImage.jpegData(compressionQuality: 0.8) else { return }
             
@@ -39,7 +39,7 @@ class PolaroidCreateViewModel: ObservableObject {
                 id: UUID(),
                 nickName: finalUiModel.authorName,
                 content: .polaroid(text: finalUiModel.text, imageData: imageData),
-                locationData: locationData,
+                anchorID: anchorID,
                 createdAt: Date(),
                 updatedAt: Date(),
                 authorID: authorID,

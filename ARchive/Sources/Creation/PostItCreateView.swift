@@ -57,7 +57,7 @@ struct PostItCreateView: View {
                     Button {
                         // TODO: CloudKit 저장 함수 연결
                         viewModel.savePostIt(
-                            locationData: Data(),
+                            anchorID: UUID(),
                             authorID: "User_123",
                             spaceID: UUID()
                         )

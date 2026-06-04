@@ -72,7 +72,7 @@ struct PolaroidCreateView: View {
                     Button {
                         // TODO: CloudKit 저장 함수 연결
                         viewModel.savePolaroidToCloudKit(
-                            locationData: Data(),
+                            anchorID: UUID(),
                             authorID: "User_Jenna",
                             spaceID: UUID()
                         )
