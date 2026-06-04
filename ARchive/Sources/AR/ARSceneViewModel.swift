@@ -51,6 +51,7 @@ class ARSceneViewModel {
         }
         pendingTransform = nil
         isPostItReadyForPlacement = false
+        isPolaroidReadyForPlacement = false
         ARManager.shared.resumeSession()
     }
     
