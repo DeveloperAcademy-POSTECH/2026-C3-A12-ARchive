@@ -16,7 +16,7 @@ struct ARRecord: Identifiable{
     let id: UUID
     let nickName: String
     var content:ARContentType //postIt or polaroid 적으면 됨
-    let locationData: Data
+    let anchorID: UUID
     let createdAt: Date
     var updatedAt: Date
     let authorID: String //UserProfile과의 연결 (Cloudkit용)
