@@ -8,6 +8,10 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var showPhotoAlert = false
+    @State private var selectedImage = UIImage()
+    @State private var navigateToCreateView = false
+    
     var body: some View {
         NavigationStack {
             VStack {
@@ -23,17 +27,37 @@ struct ContentView: View {
                 }
                 
                 // 폴라로이드 생성
-                NavigationLink {
-                    PolaroidCreateView()
+//                NavigationLink {
+//                    PolaroidCreateView()
+//                } label: {
+//                    Text("Polaroid 생성")
+//                        .padding()
+//                        .background(Color.yellow)
+//                        .foregroundColor(.black)
+//                        .cornerRadius(10)
+//                }
+                Button {
+                    showPhotoAlert = true
                 } label: {
                     Text("Polaroid 생성")
                         .padding()
                         .background(Color.yellow)
-                        .foregroundColor(.black)
+                        .foregroundStyle(.black)
                         .cornerRadius(10)
                 }
             }
             .padding()
+            .background(
+                PhotoSelectionTrigger(isPresented: $showPhotoAlert, selectedImage: $selectedImage)
+            )
+            .navigationDestination(isPresented: $navigateToCreateView) {
+                PolaroidCreateView(initialImage: selectedImage)
+            }
+            .onChange(of: selectedImage) { oldValue, newValue in
+                if newValue != UIImage() {
+                    navigateToCreateView = true
+                }
+            }
         }
     }
 }

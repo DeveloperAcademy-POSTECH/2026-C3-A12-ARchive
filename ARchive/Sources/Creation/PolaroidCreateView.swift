@@ -9,6 +9,9 @@ import SwiftUI
 
 struct PolaroidCreateView: View {
     @StateObject private var viewModel = PolaroidCreateViewModel()
+    var initialImage: UIImage
+    
+    @State private var showInternalAlert = false
     
     var body: some View {
         NavigationStack {
@@ -31,7 +34,7 @@ struct PolaroidCreateView: View {
                             .frame(width: 260, height: 260)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                viewModel.showGallery = true
+                                showInternalAlert = true
                             }
                             .padding(.top, 45)
                         
@@ -62,35 +65,39 @@ struct PolaroidCreateView: View {
                 }
                 
                 Spacer()
-                
-                // 상단 툴바
-                    .toolbar {
-                        ToolbarItem(placement: .topBarTrailing) {
-                            Button {
-                                // TODO: CloudKit 저장 함수 연결
-                                viewModel.savePolaroidToCloudKit(
-                                    locationData: Data(),
-                                    authorID: "User_Jenna",
-                                    spaceID: UUID()
-                                )
-                                print("폴라로이드 저장하기")
-                            } label: {
-                                Image(systemName: "checkmark")
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .buttonBorderShape(.circle) // 이걸 해야지 원형으로 배경색 들어가짐
-                            .tint(.blue)
-                            .disabled(viewModel.isButtonDisabled)
-                        }
+            }
+            // 상단 툴바
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        // TODO: CloudKit 저장 함수 연결
+                        viewModel.savePolaroidToCloudKit(
+                            locationData: Data(),
+                            authorID: "User_Jenna",
+                            spaceID: UUID()
+                        )
+                        print("폴라로이드 저장하기")
+                    } label: {
+                        Image(systemName: "checkmark")
                     }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.circle) // 이걸 해야지 원형으로 배경색 들어가짐
+                    .tint(.blue)
+                    .disabled(viewModel.isButtonDisabled)
+                }
             }
-            .sheet(isPresented: $viewModel.showGallery) {
-                PolaroidGalleryView(selectedImage: $viewModel.polaroidImage)
+            .onAppear {
+                if viewModel.polaroidImage == UIImage() {
+                    viewModel.polaroidImage = initialImage
+                }
             }
+            .background(
+                PhotoSelectionTrigger(isPresented: $showInternalAlert, selectedImage: $viewModel.polaroidImage)
+            )
         }
     }
 }
 
-#Preview {
-    PolaroidCreateView()
-}
+//#Preview {
+//    PolaroidCreateView()
+//}
