@@ -13,6 +13,10 @@ struct ARSceneView: View {
     @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
     
+    //
+    @State private var showPhotoAlert = false
+    @State private var selectedImage = UIImage()
+    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -42,8 +46,9 @@ struct ARSceneView: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                         
                         CircleButton(systemName: "photo") {
-                            viewModel.selectedDestination = .polaroid
+//                            viewModel.selectedDestination = .polaroid
                             viewModel.isMenuExpanded = false
+                            showPhotoAlert = true
                         }
                         .padding(.trailing)
                         .transition(.move(edge: .top).combined(with: .opacity))
@@ -87,16 +92,25 @@ struct ARSceneView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+            .background (
+                PhotoSelectionTrigger(isPresented: $showPhotoAlert, selectedImage: $selectedImage)
+            )
             .navigationDestination(item: $viewModel.selectedDestination) { destination in
                 switch destination {
                 case .postIt:
 //                    PostItCreateView()
                     PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement)
                 case .polaroid:
-                    PolaroidCreateView()
+                    PolaroidCreateView(initialImage: selectedImage)
                 }
             }
             .navigationBarHidden(true)
+            
+            .onChange(of: selectedImage) { oldValue, newValue in
+                if newValue != UIImage() {
+                    viewModel.selectedDestination = .polaroid
+                }
+            }
             
             .alert("선택된 위치에 부착하시겠습니까?", isPresented: $viewModel.showConfirmAlert) {
                 Button("취소", role: .cancel) {
