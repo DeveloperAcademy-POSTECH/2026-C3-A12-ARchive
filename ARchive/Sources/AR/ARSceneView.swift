@@ -146,7 +146,7 @@ struct ARSceneView: View {
             .navigationBarHidden(true)
             
             .onChange(of: viewModel.selectedImage) { oldValue, newValue in
-                if newValue != UIImage() {
+                if viewModel.selectedImage.size != .zero {
                     viewModel.selectedDestination = .polaroid
                 }
             }
@@ -159,7 +159,12 @@ struct ARSceneView: View {
                 
                 Button("확인") {
                     withAnimation(.spring()) { dragOffset = .zero }
-                    viewModel.confirmPlacement()
+                    viewModel.confirmPlacement(
+                        nickName: currentNickname,
+                        authorID: currentAuthorID,
+                        spaceID: currentSpaceID,
+                        context: modelContext
+                    )
                 }
                 .foregroundStyle(.primary)
                 
