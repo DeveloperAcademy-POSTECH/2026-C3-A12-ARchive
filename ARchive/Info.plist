@@ -5,6 +5,7 @@
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_ar-collab._tcp</string>
+		<string>_ar-collab._udp</string>
 	</array>
 	<key>UIAppFonts</key>
 	<array>

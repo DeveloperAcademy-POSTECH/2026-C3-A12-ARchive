@@ -37,6 +37,10 @@ struct CompactPostIt: Codable {
     let c: String // colorName
 }
 
+struct CompactPolaroid: Codable {
+    let i: String // 이미지 식별용 문자열
+    let a: String // 작성자 이름
+}
 // 💡 4x4 행렬 <-> [Float] 배열 변환 도우미
 extension simd_float4x4 {
     var toFloatArray: [Float] {

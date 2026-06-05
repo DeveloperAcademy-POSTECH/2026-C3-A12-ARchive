@@ -67,22 +67,31 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
     func placePostIt(at transform: simd_float4x4, model: PostItModel) {
         guard let arView = arView else { return }
         
-        // 1. NetworkModels에 있는 CompactPostIt 사용
+        // 1. 초경량 데이터 포장 및 이름표 생성
         let compactData = CompactPostIt(t: model.text, a: model.authorName, c: model.colorName)
         guard let jsonData = try? JSONEncoder().encode(compactData),
               let jsonString = String(data: jsonData, encoding: .utf8) else { return }
         
-        // 2. 앵커 이름표에 "postit_" 이라는 암호와 함께 JSON을 달아줍니다.
         let anchorName = "postit_" + jsonString
         
-        // 3. ARKit 엔진에 앵커를 등록합니다!
+        // 2. ARKit 세션에 앵커 추가 (이 순간 상대방에게 전송 시작)
         let arAnchor = ARAnchor(name: anchorName, transform: transform)
         arView.session.add(anchor: arAnchor)
         
+        // 🚀 [핵심 최적화] 내 화면에는 델리게이트를 기다리지 않고 "즉시" 포스트잇을 그려줍니다.
+        if let postItEntity = AREntityFactory.createPostItEntity(from: model) {
+            postItEntity.position = [0, 0.005, 0]
+            
+            let anchorEntity = AnchorEntity(anchor: arAnchor)
+            anchorEntity.addChild(postItEntity)
+            arView.scene.addAnchor(anchorEntity)
+        }
+        
+        // 즉각적인 진동 햅틱 피드백
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
         
-        print("👇 [ARManager] 하이브리드 앵커 등록 완료: \(anchorName)")
+        print("👇 [ARManager] 내 화면 즉시 배치 및 하이브리드 앵커 전송 완료!")
     }
     // 폴라로이드 부착 함수
     func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
