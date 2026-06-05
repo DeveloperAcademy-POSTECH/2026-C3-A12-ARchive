@@ -28,8 +28,9 @@ enum AREntityFactory {
         
         // 이미지를 3D 텍스처로 변환
         do {
-            let texture = try TextureResource.generate(from: cgImage, options: .init(semantic: .color))
+            let texture = try TextureResource(image: cgImage, options: .init(semantic: .color))
             var material = UnlitMaterial() // 주변 조명에 영향받지 않고 뷰 원본 색상 그대로 출력
+            material.blending = .transparent(opacity: .init(scale: 1.0))
             material.color = .init(texture: .init(texture))
             
             // 10cm x 10cm 크기의 얇은 평면 생성
@@ -57,8 +58,9 @@ enum AREntityFactory {
               let cgImage = uiImage.cgImage else { return nil }
         
         do {
-            let texture = try TextureResource.generate(from: cgImage, options: .init(semantic: .color))
+            let texture = try TextureResource(image: cgImage, options: .init(semantic: .color))
             var material = UnlitMaterial()
+            material.blending = .transparent(opacity: .init(scale: 1.0))
             material.color = .init(texture: .init(texture))
             
             // 10cm x 13.3cm 크기의 평면 생성 (3:4 비율 유지)
