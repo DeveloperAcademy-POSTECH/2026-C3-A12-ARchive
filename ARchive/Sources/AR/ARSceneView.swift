@@ -53,7 +53,8 @@ struct ARSceneView: View {
                     Spacer()
                 }
                 
-                if viewModel.isPostItReadyForPlacement {
+                // 포스트잇 배치하기
+                if viewModel.isPostItReadyForPlacement, let postItData = viewModel.pendingPostItModel {
                     VStack(spacing: 20) {
                         Spacer()
                         VStack(spacing: 8) {
@@ -66,7 +67,7 @@ struct ARSceneView: View {
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
                         
-                        PostItComponent(postItModel: PostItModel(text: "ㅇㅇ", authorName: "나나", dateString: "날짜", colorName: "yellow"))
+                        PostItComponent(postItModel: postItData, isCompact: true)
                             .frame(width: 100)
                             .offset(dragOffset)
                             .gesture(
@@ -88,6 +89,7 @@ struct ARSceneView: View {
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
                 
+                // 폴라로이드 배치하기
                 if viewModel.isPolaroidReadyForPlacement {
                     VStack(spacing: 20) {
                         Spacer()
@@ -129,7 +131,7 @@ struct ARSceneView: View {
             .navigationDestination(item: $viewModel.selectedDestination) { destination in
                 switch destination {
                 case .postIt:
-                    PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement)
+                    PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement, createdPostItModel: $viewModel.pendingPostItModel)
                 case .polaroid:
                     PolaroidCreateView(initialImage: viewModel.selectedImage, isReadyForPlacement: $viewModel.isPolaroidReadyForPlacement)
                 }
