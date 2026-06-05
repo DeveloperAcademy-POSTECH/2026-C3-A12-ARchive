@@ -12,6 +12,7 @@ struct PostItCreateView: View {
     @StateObject private var viewModel = PostItCreateViewModel()
     @FocusState private var isFocused: Bool
     @Binding var isReadyForPlacement: Bool
+    @Binding var createdPostItModel: PostItModel?
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
@@ -63,6 +64,7 @@ struct PostItCreateView: View {
                         )
                         print("포스트잇 저장하기")
                         isFocused = false
+                        createdPostItModel = viewModel.currentPostItModel
                         isReadyForPlacement = true
                         dismiss()
                     } label: {
