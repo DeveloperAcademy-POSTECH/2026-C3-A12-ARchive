@@ -24,10 +24,10 @@ class ARManager {
     }
     
     // 포스트잇 부착 함수
-    func placePostIt(at transform: simd_float4x4, model: PostItModel) {
-        guard let arView = arView else { return }
+    func placePostIt(at transform: simd_float4x4, model: PostItModel) -> UUID? {
+        guard let arView = arView else { return nil}
         
-        guard let postItEntity = AREntityFactory.createPostItEntity(from: model) else { return }
+        guard let postItEntity = AREntityFactory.createPostItEntity(from: model) else { return nil }
         
         postItEntity.position = [0, 0.005, 0]
         
@@ -37,13 +37,18 @@ class ARManager {
         
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
+        
+        let arAnchor = ARAnchor(transform: transform)
+        arView.session.add(anchor: arAnchor)
+        
+        return arAnchor.identifier
     }
     
     // 폴라로이드 부착 함수
-    func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
-        guard let arView = arView else { return }
+    func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) -> UUID?{
+        guard let arView = arView else { return nil }
         
-        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return }
+        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return nil}
         
         polaroidEntity.position = [0, 0.005, 0]
         
@@ -56,6 +61,8 @@ class ARManager {
         
         let arAnchor = ARAnchor(transform: transform)
         arView.session.add(anchor: arAnchor)
+        
+        return arAnchor.identifier
         
     }
     
