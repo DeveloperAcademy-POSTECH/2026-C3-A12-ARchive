@@ -24,14 +24,20 @@ class DataManager {
     
     //TODO: 내가 작성한 기록 저장 (postIt, polaroid)
     func saveARRecord(_ record: ARRecordModel, context: ModelContext){
+        // SwiftData 저장 흐름 확인용 로그
+        print("[SwiftData] ARRecord 저장 시작 anchorID: \(record.anchorID), spaceID: \(record.spaceID), authorID: \(record.authorID)")
         context.insert(record)
         save(context: context)
+        print("[SwiftData] ARRecord 저장 완료 recordID: \(record.id)")
     }
     
     // TODO: - SwiftData 저장을 위한 ARSpaceModel 저장
     func saveARSpace(_ space: ARSpaceModel, context: ModelContext){
+        // SwiftData 공간 저장 확인용 로그
+        print("[SwiftData] ARSpace 저장 시작 spaceID: \(space.id), name: \(space.spaceName)")
         context.insert(space)
         save(context: context)
+        print("[SwiftData] ARSpace 저장 완료 spaceID: \(space.id)")
     }
     
     //TODO: 작성한 기록 조회
@@ -56,7 +62,10 @@ class DataManager {
             }
         )
         do {
-            return try context.fetch(descriptor).first
+            let space = try context.fetch(descriptor).first
+            // 기본 공간 조회 확인용 로그
+            print("[SwiftData] 기본 공간 조회 결과: \(space?.id.uuidString ?? "nil")")
+            return space
         } catch {
             print("기본 공간 조회 실패")
             return nil
@@ -72,7 +81,10 @@ class DataManager {
             sortBy: [SortDescriptor(\.createdAt, order: .reverse)]
         )
         do {
-            return try context.fetch(descriptor)
+            let records = try context.fetch(descriptor)
+            // 공간별 기록 조회 확인용 로그
+            print("[SwiftData] 공간 기록 조회 완료 spaceID: \(spaceID), count: \(records.count)")
+            return records
         } catch {
             print("공간 기록 조회 실패")
             return []
@@ -98,7 +110,10 @@ class DataManager {
                 Task { @MainActor in
                     // 현재 공간의 worldData에 ARWorldMap을 저장해서 앱 재실행 후 같은 공간을 복원
                     space.worldData = data
+                    // ARWorldMap 저장 확인용 로그
+                    print("[ARWorldMap] 저장 준비 완료 spaceID: \(space.id), dataSize: \(data.count) bytes")
                     self.save(context: context)
+                    print("[ARWorldMap] 저장 완료 spaceID: \(space.id)")
                 }
             } catch {
                 print("ARWorldMap 인코딩 실패")

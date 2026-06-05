@@ -44,6 +44,7 @@ struct ARViewContainer: UIViewRepresentable {
                 
                 Task { @MainActor in
                     // 저장된 anchorID와 복원된 ARAnchor.identifier가 일치할 때 PostIt Entity만 재생성
+                    print("[PostIt Restore] ARAnchor 매칭 복원 anchorID: \(anchor.identifier), recordID: \(record.id)")
                     ARManager.shared.restorePostIt(on: anchor, model: postItModel)
                 }
             }
@@ -79,6 +80,7 @@ struct ARViewContainer: UIViewRepresentable {
                 
                 Task { @MainActor in
                     // ARWorldMap relocalization 전에도 저장된 transform 위치에 PostIt을 표시
+                    print("[PostIt Restore] transform fallback 복원 anchorID: \(record.anchorID), recordID: \(record.id)")
                     ARManager.shared.restorePostIt(at: transform, model: postItModel)
                 }
             }
@@ -108,6 +110,8 @@ struct ARViewContainer: UIViewRepresentable {
         ARManager.shared.arView = arView
         arView.session.delegate = context.coordinator
         context.coordinator.postItRecords = postItRecords
+        // ARSession 시작 시 저장 데이터 확인용 로그
+        print("[ARSession] 시작 postItRecordCount: \(postItRecords.count), worldMapDataSize: \(worldMapData?.count ?? 0) bytes")
         runARSession(on: arView, worldMapData: worldMapData)
         context.coordinator.appliedWorldMapDataSize = worldMapData?.count
         context.coordinator.scheduleFallbackRestoreIfNeeded()

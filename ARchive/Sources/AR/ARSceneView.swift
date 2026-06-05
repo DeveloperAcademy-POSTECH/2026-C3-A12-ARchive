@@ -199,6 +199,8 @@ struct ARSceneView: View {
         
         currentSpace = space
         restoredPostItRecords = DataManager.shared.fetchARRecords(spaceID: space.id, context: modelContext)
+        // AR 공간 준비 및 복원 대상 기록 확인용 로그
+        print("[ARScene] 공간 준비 완료 spaceID: \(space.id), restoredPostItCount: \(restoredPostItRecords.count)")
         
         viewModel.nickName = currentNickname
         viewModel.authorID = currentAuthorID

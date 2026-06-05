@@ -69,6 +69,9 @@ class ARSceneViewModel {
                 let anchorID = ARManager.shared.placePostIt(at: transform, model: postItData)
                 if let anchorID {
                     if let modelContext {
+                        // PostIt 배치 저장 확인용 로그
+                        print("[PostIt] 배치 확정 anchorID: \(anchorID), spaceID: \(spaceID), text: \(postItData.text)")
+                        
                         // SwiftData 저장용 ARRecordModel 생성
                         let record = ARRecordModel(
                             nickName: nickName,
@@ -91,6 +94,7 @@ class ARSceneViewModel {
                             Task { @MainActor in
                                 // ARAnchor가 ARSession에 반영될 시간을 짧게 준 뒤 ARWorldMap을 비동기로 저장
                                 try? await Task.sleep(nanoseconds: 500_000_000)
+                                print("[ARWorldMap] 저장 요청 시작 spaceID: \(currentSpace.id)")
                                 DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
                             }
                         }
