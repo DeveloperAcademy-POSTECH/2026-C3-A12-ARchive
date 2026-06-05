@@ -90,7 +90,7 @@ struct ARSceneView: View {
                 }
                 
                 // 폴라로이드 배치하기
-                if viewModel.isPolaroidReadyForPlacement {
+                if viewModel.isPolaroidReadyForPlacement, let polaroidData = viewModel.pendingPolaroidModel {
                     VStack(spacing: 20) {
                         Spacer()
                         VStack(spacing: 8) {
@@ -103,7 +103,7 @@ struct ARSceneView: View {
                         .foregroundColor(.white)
                         .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
                         
-                        PolaroidComponent(polaroidModel: PolaroidModel(text: "", authorName: "skkk", dateString: "날짜"))
+                        PolaroidComponent(polaroidModel: polaroidData, isCompact: true)
                             .frame(width: 100)
                             .offset(dragOffset)
                             .gesture(
@@ -133,7 +133,7 @@ struct ARSceneView: View {
                 case .postIt:
                     PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement, createdPostItModel: $viewModel.pendingPostItModel)
                 case .polaroid:
-                    PolaroidCreateView(initialImage: viewModel.selectedImage, isReadyForPlacement: $viewModel.isPolaroidReadyForPlacement)
+                    PolaroidCreateView(initialImage: viewModel.selectedImage, isReadyForPlacement: $viewModel.isPolaroidReadyForPlacement, createdPolaroidModel: $viewModel.pendingPolaroidModel)
                 }
             }
             .navigationBarHidden(true)

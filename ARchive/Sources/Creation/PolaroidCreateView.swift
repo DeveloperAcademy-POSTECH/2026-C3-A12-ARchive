@@ -11,6 +11,7 @@ struct PolaroidCreateView: View {
     @StateObject private var viewModel = PolaroidCreateViewModel()
     var initialImage: UIImage
     @Binding var isReadyForPlacement: Bool
+    @Binding var createdPolaroidModel: PolaroidModel?
     @Environment(\.dismiss) var dismiss
     
     var body: some View {
@@ -78,6 +79,7 @@ struct PolaroidCreateView: View {
                             spaceID: UUID()
                         )
                         print("폴라로이드 저장하기")
+                        createdPolaroidModel = viewModel.currentPolaroidModel
                         isReadyForPlacement = true
                         dismiss()
                     } label: {

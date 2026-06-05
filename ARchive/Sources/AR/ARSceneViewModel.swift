@@ -31,6 +31,7 @@ class ARSceneViewModel {
     var selectedImage:UIImage = UIImage()
     
     var pendingPostItModel: PostItModel? = nil
+    var pendingPolaroidModel: PolaroidModel? = nil
     
     // 드래그가 끝났을 때의 로직 처리
     func handleDragEnded(at location: CGPoint) -> Bool {
@@ -56,6 +57,7 @@ class ARSceneViewModel {
         isPolaroidReadyForPlacement = false
         ARManager.shared.resumeSession()
         pendingPostItModel = nil
+        pendingPolaroidModel = nil
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직
