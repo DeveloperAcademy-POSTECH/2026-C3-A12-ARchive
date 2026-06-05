@@ -11,6 +11,7 @@ import ARKit
 import UIKit
 import simd
 
+@MainActor
 class ARManager {
     static let shared = ARManager()
     weak var arView: ARView?
@@ -22,15 +23,32 @@ class ARManager {
         return results.first?.worldTransform
     }
     
-    // 3D 월드 좌표(simd_float4x4)를 직접 받아서 포스트잇을 붙임
-    func placePostIt(at transform: simd_float4x4) {
+    // 포스트잇 부착 함수
+    func placePostIt(at transform: simd_float4x4, model: PostItModel) {
         guard let arView = arView else { return }
         
-        let stickyNote = StickyNoteEntity()
+        guard let postItEntity = AREntityFactory.createPostItEntity(from: model) else { return }
         
-        stickyNote.position = [0, 0.005, 0]
+        postItEntity.position = [0, 0.005, 0]
+        
         let anchor = AnchorEntity(world: transform)
-        anchor.addChild(stickyNote)
+        anchor.addChild(postItEntity)
+        arView.scene.addAnchor(anchor)
+        
+        let generator = UIImpactFeedbackGenerator(style: .medium)
+        generator.impactOccurred()
+    }
+    
+    // 폴라로이드 부착 함수
+    func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
+        guard let arView = arView else { return }
+        
+        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return }
+        
+        polaroidEntity.position = [0, 0.005, 0]
+        
+        let anchor = AnchorEntity(world: transform)
+        anchor.addChild(polaroidEntity)
         arView.scene.addAnchor(anchor)
         
         let generator = UIImpactFeedbackGenerator(style: .medium)

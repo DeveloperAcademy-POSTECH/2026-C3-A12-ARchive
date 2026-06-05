@@ -30,6 +30,9 @@ class ARSceneViewModel {
     var showPhotoAlert: Bool = false
     var selectedImage:UIImage = UIImage()
     
+    var pendingPostItModel: PostItModel? = nil
+    var pendingPolaroidModel: PolaroidModel? = nil
+    
     // 드래그가 끝났을 때의 로직 처리
     func handleDragEnded(at location: CGPoint) -> Bool {
         if let transform = ARManager.shared.getTransform(at: location) {
@@ -47,12 +50,19 @@ class ARSceneViewModel {
     // 알림창에서 '확인'을 눌렀을 때의 로직
     func confirmPlacement() {
         if let transform = pendingTransform {
-            ARManager.shared.placePostIt(at: transform)
+            // 포스트잇인지 폴라로이드인지 판단해서 각각 함수 호출
+            if let postItData = pendingPostItModel {
+                ARManager.shared.placePostIt(at: transform, model: postItData)
+            } else if let polaroidData = pendingPolaroidModel {
+                ARManager.shared.placePolaroid(at: transform, model: polaroidData)
+            }
         }
         pendingTransform = nil
         isPostItReadyForPlacement = false
         isPolaroidReadyForPlacement = false
         ARManager.shared.resumeSession()
+        pendingPostItModel = nil
+        pendingPolaroidModel = nil
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직
