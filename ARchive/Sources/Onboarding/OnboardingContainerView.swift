@@ -12,7 +12,8 @@ enum AppFlowState: Int {
     case onboarding = 0  // 1단계: 온보딩 슬라이드
     case login = 1       // 2단계: 애플 로그인
     case nickname = 2    // 3단계: 닉네임 설정
-    case main = 3        // 4단계: AR 메인 화면
+    case permissionGuide = 3 // 4단계: 권한 안내 가이드
+    case main = 4        // 5단계: AR 메인 화면
 }
 
 struct OnboardingContainerView: View {
@@ -32,6 +33,16 @@ struct OnboardingContainerView: View {
                 
             case .nickname:
                 NicknameSetupView(currentFlow: $currentFlow)
+                
+            case .permissionGuide:
+                PermissionGuideView(hasSeenGuide: Binding(
+                    get: { currentFlow == .main },
+                    set: { isSeen in
+                        if isSeen {
+                            currentFlow = .main
+                        }
+                    }
+                ))
                 
             case .main:
 //                MainARView()
