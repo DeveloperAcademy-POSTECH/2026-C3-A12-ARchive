@@ -17,7 +17,7 @@ struct PhotoSelectionTrigger: View {
             
             .alert("사진 가져오기", isPresented: $isPresented) {
                 Button("사진 찍기") { showCamera = true }
-                Button("사진 보관함") { showGallery = true } // 갤러리 스위치 ON
+                Button("사진 보관함") { showGallery = true }
                 Button("취소", role: .cancel) {}
             } message: {
                 Text("폴라로이드에 넣을 사진을 선택해주세요.")

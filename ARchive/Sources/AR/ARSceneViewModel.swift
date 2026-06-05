@@ -15,12 +15,20 @@ class ARSceneViewModel {
     var showConfirmAlert: Bool = false
     var pendingTransform: simd_float4x4? = nil
     var isMenuExpanded: Bool = false
+    
     var selectedDestination: CreateMode? = nil
     var isPostItReadyForPlacement: Bool = false {
         didSet {
             showMesh = isPostItReadyForPlacement
         }
     }
+    var isPolaroidReadyForPlacement: Bool = false {
+        didSet {
+            showMesh = isPolaroidReadyForPlacement
+        }
+    }
+    var showPhotoAlert: Bool = false
+    var selectedImage:UIImage = UIImage()
     
     // 드래그가 끝났을 때의 로직 처리
     func handleDragEnded(at location: CGPoint) -> Bool {
@@ -43,6 +51,7 @@ class ARSceneViewModel {
         }
         pendingTransform = nil
         isPostItReadyForPlacement = false
+        isPolaroidReadyForPlacement = false
         ARManager.shared.resumeSession()
     }
     

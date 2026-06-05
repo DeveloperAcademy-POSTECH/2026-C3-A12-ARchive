@@ -10,8 +10,8 @@ import SwiftUI
 struct PolaroidCreateView: View {
     @StateObject private var viewModel = PolaroidCreateViewModel()
     var initialImage: UIImage
-    
-    @State private var showInternalAlert = false
+    @Binding var isReadyForPlacement: Bool
+    @Environment(\.dismiss) var dismiss
     
     var body: some View {
         NavigationStack {
@@ -27,6 +27,7 @@ struct PolaroidCreateView: View {
                             image: viewModel.currentPolaroidModel.image
                         )
                     )
+                    .frame(width: 300, height: 420, alignment: .center)
                     
                     VStack {
                         Rectangle()
@@ -34,7 +35,7 @@ struct PolaroidCreateView: View {
                             .frame(width: 260, height: 260)
                             .contentShape(Rectangle())
                             .onTapGesture {
-                                showInternalAlert = true
+                                viewModel.showInternalAlert = true
                             }
                             .padding(.top, 45)
                         
@@ -59,7 +60,7 @@ struct PolaroidCreateView: View {
                             .font(Font.custom("SFProText-regular", size: 11))
                             .foregroundStyle(Color(red: 0.5, green: 0.5, blue: 0.5).opacity(0.4))
                             .frame(width: 250, alignment: .trailing) // 오른쪽 아래 정렬
-                            .padding(.bottom, 16)
+                            .padding(.bottom, 20)
                     }
                     .frame(width: 300, height: 420)
                 }
@@ -77,6 +78,8 @@ struct PolaroidCreateView: View {
                             spaceID: UUID()
                         )
                         print("폴라로이드 저장하기")
+                        isReadyForPlacement = true
+                        dismiss()
                     } label: {
                         Image(systemName: "checkmark")
                     }
@@ -92,7 +95,7 @@ struct PolaroidCreateView: View {
                 }
             }
             .background(
-                PhotoSelectionTrigger(isPresented: $showInternalAlert, selectedImage: $viewModel.polaroidImage)
+                PhotoSelectionTrigger(isPresented: $viewModel.showInternalAlert, selectedImage: $viewModel.polaroidImage)
             )
         }
     }

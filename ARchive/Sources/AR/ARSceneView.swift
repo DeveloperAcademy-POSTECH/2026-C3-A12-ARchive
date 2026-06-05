@@ -13,10 +13,6 @@ struct ARSceneView: View {
     @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
     
-    //
-    @State private var showPhotoAlert = false
-    @State private var selectedImage = UIImage()
-    
     var body: some View {
         NavigationStack {
             ZStack {
@@ -48,7 +44,7 @@ struct ARSceneView: View {
                         CircleButton(systemName: "photo") {
 //                            viewModel.selectedDestination = .polaroid
                             viewModel.isMenuExpanded = false
-                            showPhotoAlert = true
+                            viewModel.showPhotoAlert = true
                         }
                         .padding(.trailing)
                         .transition(.move(edge: .top).combined(with: .opacity))
@@ -91,22 +87,56 @@ struct ARSceneView: View {
                     .padding(.bottom, 40)
                     .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
+                
+                if viewModel.isPolaroidReadyForPlacement {
+                    VStack(spacing: 20) {
+                        Spacer()
+                        VStack(spacing: 8) {
+                            Image(systemName: "hand.tap")
+                                .font(.system(size: 36))
+                            Text("원하는 위치에\n드래그해주세요")
+                                .font(.title3).bold()
+                                .multilineTextAlignment(.center)
+                        }
+                        .foregroundColor(.white)
+                        .shadow(color: .black.opacity(0.5), radius: 4, x: 0, y: 2)
+                        
+                        PolaroidComponent(polaroidModel: PolaroidModel(text: "", authorName: "skkk", dateString: "날짜"))
+                            .frame(width: 100)
+                            .offset(dragOffset)
+                            .gesture(
+                                DragGesture(coordinateSpace: .global)
+                                    .onChanged { value in
+                                        dragOffset = value.translation
+                                    }
+                                    .onEnded { value in
+                                        let isSuccess = viewModel.handleDragEnded(at: value.location)
+                                        if !isSuccess {
+                                            withAnimation(.spring()) {
+                                                dragOffset = .zero
+                                            }
+                                        }
+                                    }
+                            )
+                    }
+                    .padding(.bottom, 40)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
             .background (
-                PhotoSelectionTrigger(isPresented: $showPhotoAlert, selectedImage: $selectedImage)
+                PhotoSelectionTrigger(isPresented: $viewModel.showPhotoAlert, selectedImage: $viewModel.selectedImage)
             )
             .navigationDestination(item: $viewModel.selectedDestination) { destination in
                 switch destination {
                 case .postIt:
-//                    PostItCreateView()
                     PostItCreateView(isReadyForPlacement: $viewModel.isPostItReadyForPlacement)
                 case .polaroid:
-                    PolaroidCreateView(initialImage: selectedImage)
+                    PolaroidCreateView(initialImage: viewModel.selectedImage, isReadyForPlacement: $viewModel.isPolaroidReadyForPlacement)
                 }
             }
             .navigationBarHidden(true)
             
-            .onChange(of: selectedImage) { oldValue, newValue in
+            .onChange(of: viewModel.selectedImage) { oldValue, newValue in
                 if newValue != UIImage() {
                     viewModel.selectedDestination = .polaroid
                 }
