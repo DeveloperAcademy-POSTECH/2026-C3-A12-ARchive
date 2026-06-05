@@ -16,6 +16,8 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
     static let shared = ARManager()
     weak var arView: ARView?
     
+    var renderedAnchorIDs = Set<UUID>() //추가
+    
     func getTransform(at screenPoint: CGPoint) -> simd_float4x4? {
         guard let arView = arView else { return nil }
         let results = arView.raycast(from: screenPoint, allowing: .estimatedPlane, alignment: .any)
@@ -34,16 +36,11 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
 //        
 //        postItEntity.position = [0, 0.005, 0]
 //        
-//        //기존 코드 by Nana
-////        let anchor = AnchorEntity(world: transform)
-////        anchor.addChild(postItEntity)
-////        arView.scene.addAnchor(anchor)
-//         
-//        //수정 코드 by Kevin
-//        let anchorEntity = AnchorEntity(anchor: arAnchor)
-//            anchorEntity.addChild(postItEntity)
-//            arView.scene.addAnchor(anchorEntity)
-//        //여기까지
+//        let anchor = AnchorEntity(world: transform)
+//        anchor.addChild(postItEntity)
+//        arView.scene.addAnchor(anchor)
+//
+
 //        
 //        let generator = UIImpactFeedbackGenerator(style: .medium)
 //        generator.impactOccurred()
@@ -65,50 +62,67 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
 //            }
 //    }
     func placePostIt(at transform: simd_float4x4, model: PostItModel) {
-        guard let arView = arView else { return }
-        
-        // 1. 초경량 데이터 포장 및 이름표 생성
-        let compactData = CompactPostIt(t: model.text, a: model.authorName, c: model.colorName)
-        guard let jsonData = try? JSONEncoder().encode(compactData),
-              let jsonString = String(data: jsonData, encoding: .utf8) else { return }
-        
-        let anchorName = "postit_" + jsonString
-        
-        // 2. ARKit 세션에 앵커 추가 (이 순간 상대방에게 전송 시작)
-        let arAnchor = ARAnchor(name: anchorName, transform: transform)
-        arView.session.add(anchor: arAnchor)
-        
-        // 🚀 [핵심 최적화] 내 화면에는 델리게이트를 기다리지 않고 "즉시" 포스트잇을 그려줍니다.
-        if let postItEntity = AREntityFactory.createPostItEntity(from: model) {
-            postItEntity.position = [0, 0.005, 0]
+            guard let arView = arView else { return }
             
-            let anchorEntity = AnchorEntity(anchor: arAnchor)
-            anchorEntity.addChild(postItEntity)
-            arView.scene.addAnchor(anchorEntity)
+            // 💡 [개선] 무거운 JSON 인코딩 대신, 파이프(|) 기호로 단순하게 이어 붙입니다.
+            // 결과물: "postit|안녕하세요|DS|yellow"
+            let anchorName = "postit|\(model.text)|\(model.authorName)|\(model.colorName)"
+            
+            let arAnchor = ARAnchor(name: anchorName, transform: transform)
+            arView.session.add(anchor: arAnchor)
+            
+            // 내 화면 즉시 렌더링 (0초 딜레이)
+            if let postItEntity = AREntityFactory.createPostItEntity(from: model) {
+                postItEntity.position = [0, 0.005, 0]
+                let anchorEntity = AnchorEntity(anchor: arAnchor)
+                anchorEntity.addChild(postItEntity)
+                arView.scene.addAnchor(anchorEntity)
+            }
+            
+            let generator = UIImpactFeedbackGenerator(style: .medium)
+            generator.impactOccurred()
         }
-        
-        // 즉각적인 진동 햅틱 피드백
-        let generator = UIImpactFeedbackGenerator(style: .medium)
-        generator.impactOccurred()
-        
-        print("👇 [ARManager] 내 화면 즉시 배치 및 하이브리드 앵커 전송 완료!")
-    }
     // 폴라로이드 부착 함수
+//    func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
+//        guard let arView = arView else { return }
+//        
+//        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return }
+//        
+//        polaroidEntity.position = [0, 0.005, 0]
+//        
+//        let anchor = AnchorEntity(world: transform)
+//        anchor.addChild(polaroidEntity)
+//        arView.scene.addAnchor(anchor)
+//        
+//        let generator = UIImpactFeedbackGenerator(style: .medium)
+//        generator.impactOccurred()
+//    }
     func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
-        guard let arView = arView else { return }
-        
-        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return }
-        
-        polaroidEntity.position = [0, 0.005, 0]
-        
-        let anchor = AnchorEntity(world: transform)
-        anchor.addChild(polaroidEntity)
-        arView.scene.addAnchor(anchor)
-        
-        let generator = UIImpactFeedbackGenerator(style: .medium)
-        generator.impactOccurred()
-    }
-    
+            guard let arView = arView else { return }
+            
+            // 💡 1. 무거운 JSON 대신 파이프(|) 기호로 초압축 이름표 생성
+            // 결과: "polaroid|이미지이름|작성자"
+            let anchorName = "polaroid|\(model.text)|\(model.authorName)"
+            
+            // 2. ARKit 고속도로(세션)에 앵커 등록 -> 상대방에게 0.01초 만에 전송됨
+            let arAnchor = ARAnchor(name: anchorName, transform: transform)
+            arView.session.add(anchor: arAnchor)
+            
+            // 3. UX 최적화: 델리게이트 기다리지 않고 내 화면에 0초 만에 즉시 렌더링
+            if let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) {
+                polaroidEntity.position = [0, 0.005, 0]
+                
+                // 💡 중요: 맨땅이 아니라 방금 만든 Native 앵커에 묶습니다.
+                let anchorEntity = AnchorEntity(anchor: arAnchor)
+                anchorEntity.addChild(polaroidEntity)
+                arView.scene.addAnchor(anchorEntity)
+            }
+            
+            let generator = UIImpactFeedbackGenerator(style: .medium)
+            generator.impactOccurred()
+            
+            print("📸 [ARManager] 내 화면 즉시 배치 및 하이브리드 앵커 전송 완료: \(anchorName)")
+        }
     func pauseSession() {
         arView?.session.pause()
     }
