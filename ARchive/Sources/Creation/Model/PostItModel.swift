@@ -13,6 +13,22 @@ struct PostItModel {
     var authorName: String
     var dateString: String
     var colorName: String
+    
+    init(text: String, authorName: String, dateString: String? = nil, colorName: String) {
+        self.text = text
+        self.authorName = authorName
+        self.colorName = colorName
+        
+        if let providedDate = dateString {
+            self.dateString = providedDate
+        } else {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "yy.MM.dd(E)"
+            formatter.locale = Locale(identifier: "ko_KR")
+            
+            self.dateString = formatter.string(from: Date())
+        }
+    }
 }
 
 enum PostItColor: String, CaseIterable, Identifiable {
