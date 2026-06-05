@@ -9,13 +9,91 @@ import SwiftUI
 import RealityKit
 import ARKit
 
-// MARK: RealityKit과 ARKit을 연결하는 틀 (LiDAR 전용)
+// TODO: RealityKit과 ARKit을 연결하는 틀 (LiDAR 전용)
 struct ARViewContainer: UIViewRepresentable {
     let isMeshVisible: Bool
+    let worldMapData: Data?
+    let postItRecords: [ARRecordModel]
     
-    class Coordinator: NSObject, ARCoachingOverlayViewDelegate {
+    init(isMeshVisible: Bool, worldMapData: Data? = nil, postItRecords: [ARRecordModel] = []) {
+        self.isMeshVisible = isMeshVisible
+        self.worldMapData = worldMapData
+        self.postItRecords = postItRecords
+    }
+    
+    class Coordinator: NSObject, ARCoachingOverlayViewDelegate, ARSessionDelegate {
+        var appliedWorldMapDataSize: Int?
+        var postItRecords: [ARRecordModel] = []
+        var restoredAnchorIDs: Set<UUID> = []
+        var restoredRecordIDs: Set<UUID> = []
+        var didScheduleFallbackRestore: Bool = false
+        
         func coachingOverlayViewDidDeactivate(_ coachingOverlayView: ARCoachingOverlayView) {
             print("공간 인식 완료 -> 코칭 뷰 종료")
+        }
+        
+        func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
+            for anchor in anchors {
+                guard !restoredAnchorIDs.contains(anchor.identifier),
+                      let record = postItRecords.first(where: { $0.anchorID == anchor.identifier }),
+                      !restoredRecordIDs.contains(record.id),
+                      let postItModel = makePostItModel(from: record) else { continue }
+                
+                restoredAnchorIDs.insert(anchor.identifier)
+                restoredRecordIDs.insert(record.id)
+                
+                Task { @MainActor in
+                    // 저장된 anchorID와 복원된 ARAnchor.identifier가 일치할 때 PostIt Entity만 재생성
+                    ARManager.shared.restorePostIt(on: anchor, model: postItModel)
+                }
+            }
+        }
+        
+        // TODO: - SwiftData ARRecordModel을 기존 PostItModel 흐름으로 변환
+        private func makePostItModel(from record: ARRecordModel) -> PostItModel? {
+            guard let content = record.content else { return nil }
+            
+            switch content {
+            case .postIt(let text, let colorHex):
+                return PostItModel(
+                    text: text,
+                    authorName: record.nickName,
+                    dateString: record.createdAt.formatted(date: .abbreviated, time: .omitted),
+                    colorName: colorHex
+                )
+            case .polaroid:
+                // TODO: Polaroid 복원은 PostIt 저장/복원 안정화 이후 연결
+                return nil
+            }
+        }
+        
+        // TODO: - ARWorldMap anchor 매칭 전에도 저장된 transform으로 PostIt fallback 복원
+        func restorePostItsFromSavedTransforms() {
+            for record in postItRecords {
+                guard !restoredRecordIDs.contains(record.id),
+                      let postItModel = makePostItModel(from: record),
+                      let transformData = record.transformData,
+                      let transform = DataManager.shared.decodeTransform(from: transformData) else { continue }
+                
+                restoredRecordIDs.insert(record.id)
+                
+                Task { @MainActor in
+                    // ARWorldMap relocalization 전에도 저장된 transform 위치에 PostIt을 표시
+                    ARManager.shared.restorePostIt(at: transform, model: postItModel)
+                }
+            }
+        }
+        
+        // TODO: - relocalization 시간을 준 뒤 transform fallback 복원 예약
+        func scheduleFallbackRestoreIfNeeded() {
+            guard !didScheduleFallbackRestore else { return }
+            didScheduleFallbackRestore = true
+            
+            Task { @MainActor in
+                // ARWorldMap relocalization과 anchor 복원을 먼저 기다린 뒤 fallback 복원
+                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                self.restorePostItsFromSavedTransforms()
+            }
         }
     }
     
@@ -28,7 +106,11 @@ struct ARViewContainer: UIViewRepresentable {
         arView.automaticallyConfigureSession = false
         
         ARManager.shared.arView = arView
-        runARSession(on: arView)
+        arView.session.delegate = context.coordinator
+        context.coordinator.postItRecords = postItRecords
+        runARSession(on: arView, worldMapData: worldMapData)
+        context.coordinator.appliedWorldMapDataSize = worldMapData?.count
+        context.coordinator.scheduleFallbackRestoreIfNeeded()
         updateDebugOptions(on: arView)
         setupCoachingOverlay(for: arView, context: context)
         
@@ -38,14 +120,34 @@ struct ARViewContainer: UIViewRepresentable {
     }
     
     func updateUIView(_ arView: ARView, context: Context) {
+        context.coordinator.postItRecords = postItRecords
+        
+//        if context.coordinator.appliedWorldMapData != worldMapData {
+//            // 저장된 ARWorldMap이 준비되면 기존 ARSession 흐름에 initialWorldMap만 주입해서 재시작
+//            runARSession(on: arView, worldMapData: worldMapData)
+//            context.coordinator.appliedWorldMapData = worldMapData
+//            context.coordinator.restoredAnchorIDs.removeAll()
+//            context.coordinator.restoredRecordIDs.removeAll()
+//            context.coordinator.restorePostItsFromSavedTransforms()
+//        }
+        
+        // ARSession 재시작은 앱 진입 시 1회만 수행하고, 업데이트에서는 복원 예약만 유지
+        context.coordinator.scheduleFallbackRestoreIfNeeded()
+        
         updateDebugOptions(on: arView)
     }
     
-    private func runARSession(on arView: ARView) {
+    private func runARSession(on arView: ARView, worldMapData: Data?) {
         let configuration = ARWorldTrackingConfiguration()
         
         // 바닥과 벽면 평면 감지 활성화
         configuration.planeDetection = [.horizontal, .vertical]
+        
+        if let worldMapData,
+           let worldMap = DataManager.shared.decodeWorldMap(from: worldMapData) {
+            // 저장된 ARWorldMap을 initialWorldMap으로 넣어 앱 재실행 후 같은 공간을 복원
+            configuration.initialWorldMap = worldMap
+        }
         
         // Pro 기기용 Scene Reconstruction 및 디버그 옵션 적용 (LiDAR)
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {

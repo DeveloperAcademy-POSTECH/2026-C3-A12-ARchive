@@ -15,6 +15,9 @@ struct ARSceneView: View {
     
     @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
+    @State private var currentSpace: ARSpaceModel?
+    @State private var restoredPostItRecords: [ARRecordModel] = []
+    @State private var isARSpaceReady: Bool = false
     //test 용
     private let currentNickname = "euno"
     private let currentAuthorID = "user-123"
@@ -23,8 +26,18 @@ struct ARSceneView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                ARViewContainer(isMeshVisible: viewModel.showMesh)
-                    .ignoresSafeArea()
+                if isARSpaceReady {
+                    ARViewContainer(
+                        isMeshVisible: viewModel.showMesh,
+                        worldMapData: currentSpace?.worldData,
+                        postItRecords: restoredPostItRecords
+                    )
+                        .ignoresSafeArea()
+                } else {
+                    // ARSpaceModel 준비 전에는 ARSession을 시작하지 않아 불필요한 세션 재시작 방지
+                    Color.black
+                        .ignoresSafeArea()
+                }
                 
                 VStack(alignment: .trailing, spacing: 12) {
                     HStack {
@@ -144,8 +157,10 @@ struct ARSceneView: View {
                 }
             }
             .navigationBarHidden(true)
-            
-            .onChange(of: viewModel.selectedImage) { oldValue, newValue in
+            .onAppear {
+                setupCurrentSpace()
+            }
+            .onChange(of: ObjectIdentifier(viewModel.selectedImage)) { oldValue, newValue in
                 if viewModel.selectedImage.size != .zero {
                     viewModel.selectedDestination = .polaroid
                 }
@@ -159,12 +174,7 @@ struct ARSceneView: View {
                 
                 Button("확인") {
                     withAnimation(.spring()) { dragOffset = .zero }
-                    viewModel.confirmPlacement(
-                        nickName: currentNickname,
-                        authorID: currentAuthorID,
-                        spaceID: currentSpaceID,
-                        context: modelContext
-                    )
+                    viewModel.confirmPlacement()
                 }
                 .foregroundStyle(.primary)
                 
@@ -172,6 +182,31 @@ struct ARSceneView: View {
                 Text("위치는 한 번 설정된 이후 수정할 수 없습니다.")
             }
         }
+    }
+    
+    // TODO: - SwiftData 저장을 위한 modelContext 및 기본 ARSpaceModel 주입
+    private func setupCurrentSpace() {
+        let space: ARSpaceModel
+        
+        if let savedSpace = DataManager.shared.fetchDefaultARSpace(context: modelContext) {
+            space = savedSpace
+        } else {
+            // 앱 재실행 복원을 위해 매번 UUID를 새로 쓰지 않고 기본 ARSpaceModel을 저장해서 재사용
+            let newSpace = ARSpaceModel(spaceName: "기본 공간")
+            DataManager.shared.saveARSpace(newSpace, context: modelContext)
+            space = newSpace
+        }
+        
+        currentSpace = space
+        restoredPostItRecords = DataManager.shared.fetchARRecords(spaceID: space.id, context: modelContext)
+        
+        viewModel.nickName = currentNickname
+        viewModel.authorID = currentAuthorID
+        viewModel.spaceID = space.id
+        viewModel.modelContext = modelContext
+        viewModel.currentSpace = space
+        // 기본 공간과 저장 기록이 준비된 뒤 ARViewContainer를 생성해서 앱 진입 시 세션 2회 실행 방지
+        isARSpaceReady = true
     }
 }
 
