@@ -47,6 +47,8 @@ struct ARViewContainer: UIViewRepresentable {
         // 바닥과 벽면 평면 감지 활성화
         configuration.planeDetection = [.horizontal, .vertical]
         
+        configuration.isCollaborationEnabled = true // multipeer 기술을 위해 추가r
+        
         // Pro 기기용 Scene Reconstruction 및 디버그 옵션 적용 (LiDAR)
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
             configuration.sceneReconstruction = .mesh
@@ -60,6 +62,7 @@ struct ARViewContainer: UIViewRepresentable {
             configuration.frameSemantics.insert(.personSegmentation)
         }
         
+        arView.session.delegate = ARManager.shared // 💡 multipeer 기술을 위해 델리게이트 연결
         let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
         arView.session.run(configuration, options: runOptions)
     }
