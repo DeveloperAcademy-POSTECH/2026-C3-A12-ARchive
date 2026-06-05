@@ -8,10 +8,17 @@
 import SwiftUI
 import RealityKit
 import ARKit
+import SwiftData
 
 struct ARSceneView: View {
+    @Environment(\.modelContext) private var modelContext
+    
     @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
+    //test 용
+    private let currentNickname = "euno"
+    private let currentAuthorID = "user-123"
+    private let currentSpaceID = UUID()
     
     var body: some View {
         NavigationStack {

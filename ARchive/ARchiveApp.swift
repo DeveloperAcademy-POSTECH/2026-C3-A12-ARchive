@@ -12,7 +12,7 @@ import SwiftData
 struct ARchiveApp: App {
     
     var modelContainer: ModelContainer {
-        let schema = Schema([ARRecordModel.self]) // 이 모델들을 스키마로 만들어 준다
+        let schema = Schema([ARRecordModel.self,ARSpaceModel.self,UserProfileModel.self]) // 이 모델들을 스키마로 만들어 준다
         let modelConfiguration = ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: false,

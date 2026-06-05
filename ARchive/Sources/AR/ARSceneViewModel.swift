@@ -14,6 +14,7 @@ class ARSceneViewModel {
     var showMesh: Bool = false
     var showConfirmAlert: Bool = false
     var pendingTransform: simd_float4x4? = nil
+    var pendingContent: ARContentType? = nil
     var isMenuExpanded: Bool = false
     
     var selectedDestination: CreateMode? = nil
@@ -63,6 +64,7 @@ class ARSceneViewModel {
         ARManager.shared.resumeSession()
         pendingPostItModel = nil
         pendingPolaroidModel = nil
+
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직

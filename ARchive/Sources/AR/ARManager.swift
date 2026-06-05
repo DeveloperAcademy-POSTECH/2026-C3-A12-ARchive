@@ -53,6 +53,10 @@ class ARManager {
         
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
+        
+        let arAnchor = ARAnchor(transform: transform)
+        arView.session.add(anchor: arAnchor)
+        
     }
     
     func pauseSession() {
