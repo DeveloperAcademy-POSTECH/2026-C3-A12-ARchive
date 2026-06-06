@@ -47,7 +47,7 @@ struct NicknameSetupView: View {
             Spacer()
             
             OnboardingButton(buttonText: "시작하기") {
-                // 💡 여기서 닉네임 저장 로직 실행 후 리모컨 조작
+                // 닉네임 저장
                 if !nickname.trimmingCharacters(in: .whitespaces).isEmpty {
                     withAnimation{  currentFlow = .main }
                 }

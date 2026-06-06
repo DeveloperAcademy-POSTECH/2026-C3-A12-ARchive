@@ -28,10 +28,10 @@ struct OnboardingView: View {
                        imageName: "onboarding3")
     ]
     
-    private let chip = [
+    private let chips = [
         OnboardingChip(text: "기록하기", textColor: .blue),
         OnboardingChip(text: "추억하기", textColor: .yellow),
-        OnboardingChip(text: "공유하기", textColor: .white)
+        OnboardingChip(text: "공유하기", textColor: .pink)
     ]
     
     var body: some View {
@@ -45,11 +45,11 @@ struct OnboardingView: View {
                     ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
                         VStack(spacing: 32) {
                             VStack(spacing: 0) {
-                                chip[index]
-                                    .padding(.bottom, 18)
+                                chips[index]
+                                    .padding(.bottom, 24)
                                 
                                 Text(page.title)
-                                    .font(.SFProText.black.font(size: 35))
+                                    .font(.SFProText.black.font(size: 34))
                                     .foregroundStyle(.white)
                                     .multilineTextAlignment(.center)
                             }

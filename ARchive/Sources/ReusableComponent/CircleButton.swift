@@ -15,7 +15,6 @@ struct CircleButton: View {
         Button(action: action) {
             Image(systemName: systemName)
                 .font(.system(size: 20, weight: .medium))
-            
                 .contentTransition(.symbolEffect(.replace))
                 .foregroundStyle(.primary)
                 .frame(width: 48, height: 48)
