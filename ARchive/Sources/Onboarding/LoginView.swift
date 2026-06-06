@@ -16,10 +16,9 @@ struct LoginView: View {
         ZStack {
             Color.black.ignoresSafeArea()
             VStack {
-                Image(systemName: "square.grid.3x3.topleft.filled")
-                    .font(.system(size: 70))
-                    .foregroundColor(.white)
-                    .padding(.bottom, 10)
+                Image(.logo)
+                    .padding(.top, 330)
+                    
                 Spacer()
                 SignInWithAppleButton(.continue) { request in
                     request.requestedScopes = [.fullName, .email]
@@ -33,8 +32,8 @@ struct LoginView: View {
                     }
                 }
                 .signInWithAppleButtonStyle(.white)
-                .frame(height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .frame(height: 58)
+                .clipShape(.capsule)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 50)
             }

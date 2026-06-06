@@ -14,7 +14,7 @@ struct OnboardingPage {
 
 struct OnboardingView: View {
     // 💡 기기 내부 저장소에 온보딩 완료 여부 기억
-//    @Binding var hasCompletedOnboarding: Bool // 💡 컨트롤 타워의 값을 바꿀 수 있는 열쇠
+    //    @Binding var hasCompletedOnboarding: Bool // 💡 컨트롤 타워의 값을 바꿀 수 있는 열쇠
     @Binding var currentFlow: AppFlowState
     @State private var currentPage = 0
     
@@ -28,74 +28,78 @@ struct OnboardingView: View {
                        imageName: "onboarding3")
     ]
     
+    private let chips = [
+        OnboardingChip(text: "기록하기", textColor: .blue),
+        OnboardingChip(text: "추억하기", textColor: .yellow),
+        OnboardingChip(text: "공유하기", textColor: .pink)
+    ]
+    
     var body: some View {
-            // 처음 앱을 켠 유저에게 보여주는 세련된 온보딩 화면
-            ZStack {
-                Color.black.ignoresSafeArea()
-                
-                VStack {
-                    Spacer()
-                    
-                    // 슬라이드 영역
-                    TabView(selection: $currentPage) {
-                        ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
-                            VStack(spacing: 32) {
-                                Text(page.title)
-                                    .font(.largeTitle.bold())
-                                    .foregroundStyle(.white)
-                                    .multilineTextAlignment(.center) // 가독성을 위해 정렬 수
+        // 처음 앱을 켠 유저에게 보여주는 세련된 온보딩 화면
+        ZStack {
+            Color.black.ignoresSafeArea()
+            
+            VStack {
+                // 슬라이드 영역
+                TabView(selection: $currentPage) {
+                    ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+                        VStack(spacing: 32) {
+                            VStack(spacing: 0) {
+                                chips[index]
+                                    .padding(.bottom, 24)
                                 
-                                Image(page.imageName)
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(height: 300)
+                                Text(page.title)
+                                    .font(.SFProText.black.font(size: 34))
+                                    .foregroundStyle(.white)
+                                    .multilineTextAlignment(.center)
                             }
-                            .padding(.horizontal, 24)
-                            .tag(index)
-                        }
-                    }
-                    .tabViewStyle(.page(indexDisplayMode: .never))
-                    
-                    // 🔥 직접 만드신 멋진 인디케이터 캡슐
-                    HStack(spacing: 8) {
-                        ForEach(0..<pages.count, id: \.self) { index in
-                            Capsule()
-                                .fill(currentPage == index ? Color.white : Color.gray.opacity(0.5))
-                                .frame(width: currentPage == index ? 20 : 6, height: 6)
-                                .animation(.easeInOut, value: currentPage)
-                        }
-                    }
-                    
-                    Spacer()
-                    
-                    // 하단 내비게이션 버튼
-                    Button {
-                        if currentPage < pages.count - 1 {
-                            // 아직 마지막 페이지가 아니면 다음 페이지로 이동
-                            withAnimation {
-                                currentPage += 1                            }
-                        } else {
-                            // 🎉 마지막 페이지에서 누르면 드디어 홈으로 진입하며 데이터 저장!
-                            withAnimation {
-//                                hasCompletedOnboarding = true
-                                currentFlow = .login
-                            }
-                        }
-                    } label: {
-                        Text(currentPage == pages.count - 1 ? "시작하기" : "다음으로")
-                            .font(.headline)
-                            .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 56)
-                            .background(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .padding(.top,50)
+                            
+                            
+                            Spacer()
+                            
+                            Image(page.imageName)
+                                .resizable()
+                                .scaledToFit()
+                                .frame(height: .infinity)
+                                
+                        }
+                        .tag(index)
+                        .padding(.bottom,50)
                     }
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 32)
                 }
+                .tabViewStyle(.page(indexDisplayMode: .never))
+                
+                //인디케이터 캡슐
+                HStack(spacing: 8) {
+                    ForEach(0..<pages.count, id: \.self) { index in
+                        Capsule()
+                            .fill(currentPage == index ? Color.white : Color.gray.opacity(0.5))
+                            .frame(width: currentPage == index ? 20 : 6, height: 6)
+                            .animation(.easeInOut, value: currentPage)
+                    }
+                }
+                .padding(.bottom, 30)
+                
+                OnboardingButton(buttonText: currentPage == pages.count - 1 ? "시작하기" : "다음으로") {
+                    if currentPage < pages.count - 1 {
+                        // 아직 마지막 페이지가 아니면 다음 페이지로 이동
+                        withAnimation {
+                            currentPage += 1
+                        }
+                    } else {
+                        withAnimation {
+                            currentFlow = .login
+                        }
+                    }
+                }
+                .padding(.bottom, 10)
             }
+            .padding(.horizontal,20)
         }
     }
+}
 
 #Preview {
     //    OnboardingView(hasCompletedOnboarding: .constant(false))
