@@ -18,21 +18,23 @@ struct NicknameSetupView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 32) {
             // 1. 상단 로고 (디자인 시안 참조)
-            Image(systemName: "square.grid.3x3.topleft.filled")
+            Image(.logo)
                 .font(.system(size: 70))
                 .foregroundColor(.white)
             
             // 2. 제목
             Text("사용할 닉네임을\n입력해주세요")
-                .font(.system(size: 32, weight: .bold))
+                .font(.SFProText.black.font(size: 28))
                 .foregroundColor(.white)
+                .padding(.top,-10)
             
             // 3. 입력창 (TextField)
-            TextField("", text: $nickname, prompt: Text("활기찬 으노").foregroundColor(.gray))
+            TextField("", text: $nickname, prompt: Text("ex.활기찬 으노").foregroundColor(.gray))
                 .foregroundColor(.white)
                 .font(.system(size: 28))
                 .onChange(of: nickname) { nickname = String(nickname.prefix(10)) }
                 .padding(.bottom, -20)
+                .padding(.top,10)
             
             // 입력창 밑줄
             Rectangle()
@@ -50,16 +52,17 @@ struct NicknameSetupView: View {
                 }
             }) {
                 Text("시작하기")
-                    .font(.title2.bold())
+                    .font(.SFProText.semibold.font(size: 22))
                     .frame(maxWidth: .infinity)
-                    .padding()
+                    .padding(16)
                     .background(nickname.isEmpty ? Color.gray : Color.white)
-                    .foregroundColor(nickname.isEmpty ? .white : .black)
-                .clipShape(RoundedRectangle(cornerRadius: 16))           }
+                    .foregroundColor(nickname.isEmpty ? .secondary : .black)
+                .clipShape(RoundedRectangle(cornerRadius: 12))           }
             .disabled(nickname.isEmpty)
             .ignoresSafeArea(.keyboard, edges: .bottom) // 👈 이 코드가 있어야 키보드가 올라올 때 레이아웃이 덜컹거리지 않습니다.
         }
-        .padding(24)
+        .padding(.top,150)
+        .padding(.horizontal,16)
         .background(Color.black.ignoresSafeArea())
     }
 }

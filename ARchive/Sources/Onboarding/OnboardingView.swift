@@ -83,7 +83,7 @@ struct OnboardingView: View {
                         }
                     } label: {
                         Text(currentPage == pages.count - 1 ? "시작하기" : "다음으로")
-                            .font(.headline)
+                            .font(.SFProText.black.font(size: 20))
                             .foregroundStyle(.black)
                             .frame(maxWidth: .infinity)
                             .frame(height: 56)
