@@ -56,6 +56,7 @@ struct OnboardingView: View {
                             .frame(maxWidth: .infinity)
                             .padding(.top,50)
                             
+                            
                             Spacer()
                             
                             Image(page.imageName)
@@ -65,6 +66,7 @@ struct OnboardingView: View {
                                 
                         }
                         .tag(index)
+                        .padding(.bottom,50)
                     }
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
