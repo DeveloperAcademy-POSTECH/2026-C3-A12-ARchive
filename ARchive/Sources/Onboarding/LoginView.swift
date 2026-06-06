@@ -32,8 +32,8 @@ struct LoginView: View {
                     }
                 }
                 .signInWithAppleButtonStyle(.white)
-                .frame(height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .frame(height: 58)
+                .clipShape(.capsule)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 50)
             }

@@ -16,53 +16,46 @@ struct NicknameSetupView: View {
     @State private var nickname: String = ""
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 32) {
-            // 1. 상단 로고 (디자인 시안 참조)
-            Image(.logo)
-                .font(.system(size: 70))
-                .foregroundColor(.white)
-            
-            // 2. 제목
-            Text("사용할 닉네임을\n입력해주세요")
-                .font(.SFProText.black.font(size: 28))
-                .foregroundColor(.white)
-                .padding(.top,-10)
-            
-            // 3. 입력창 (TextField)
-            TextField("", text: $nickname, prompt: Text("ex.활기찬 으노").foregroundColor(.gray))
-                .foregroundColor(.white)
-                .font(.system(size: 28))
-                .onChange(of: nickname) { nickname = String(nickname.prefix(10)) }
-                .padding(.bottom, -20)
-                .padding(.top,10)
-            
-            // 입력창 밑줄
-            Rectangle()
-                .frame(height: 1)
-                .foregroundColor(.white)
-            
+        VStack {
+            //로고-텍스트 필드까지 VStack
+            VStack(alignment: .leading, spacing: 32){
+                Image(.logo)
+                    .font(.system(size: 70))
+                    .foregroundColor(.white)
+                Text("사용할 닉네임을\n입력해주세요")
+                    .font(.SFProText.black.font(size: 28))
+                    .foregroundColor(.white)
+                    .padding(.top,-10)
+                //입력창 (TextField)
+                TextField("", text: $nickname, prompt: Text("ex.활기찬 으노")
+                    .font(.SFProText.regular.font(size: 20))
+                    .foregroundColor(.gray)
+                )
+                    .foregroundColor(.white)
+                    .font(nickname.isEmpty ? .SFProText.medium.font(size: 20) : .SFProText.black.font(size: 24))
+                    .onChange(of: nickname) { nickname = String(nickname.prefix(10)) }
+                    .padding(.bottom, -10)
+                    .padding(.top,30)
+                
+                // 입력창 밑줄
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundColor(.white)
+            }
+            .padding(.top,100)
+            .padding(.horizontal,10)
             Spacer()
             
-            // 4. 시작하기 버튼
-            Button(action: {
+            OnboardingButton(buttonText: "시작하기") {
                 // 💡 여기서 닉네임 저장 로직 실행 후 리모컨 조작
                 if !nickname.trimmingCharacters(in: .whitespaces).isEmpty {
-//                                    withAnimation { hasSetNickname = true } // 💡 최종 메인 게이트 오픈!
                     withAnimation{  currentFlow = .main }
                 }
-            }) {
-                Text("시작하기")
-                    .font(.SFProText.semibold.font(size: 22))
-                    .frame(maxWidth: .infinity)
-                    .padding(16)
-                    .background(nickname.isEmpty ? Color.gray : Color.white)
-                    .foregroundColor(nickname.isEmpty ? .secondary : .black)
-                .clipShape(RoundedRectangle(cornerRadius: 12))           }
+            }
             .disabled(nickname.isEmpty)
-            .ignoresSafeArea(.keyboard, edges: .bottom) // 👈 이 코드가 있어야 키보드가 올라올 때 레이아웃이 덜컹거리지 않습니다.
+            .ignoresSafeArea(.keyboard, edges: .bottom) //키보드 고정
         }
-        .padding(.top,150)
-        .padding(.horizontal,16)
+        .padding(.horizontal,20)
         .background(Color.black.ignoresSafeArea())
     }
 }
