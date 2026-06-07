@@ -112,7 +112,7 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
         ImageSyncManager.shared.imageCache[imageID] = image
         MultipeerManager.shared.sendImage(image, withID: imageID)
         
-        let anchorName = "polaroid|\(imageID)|\(model.authorName)"
+        let anchorName = "polaroid|\(imageID)|\(model.authorName)|\(model.text)|\(model.dateString)"
         let arAnchor = ARAnchor(name: anchorName, transform: transform)
         arView.session.add(anchor: arAnchor)
         

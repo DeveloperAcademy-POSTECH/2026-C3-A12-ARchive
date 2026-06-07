@@ -18,18 +18,20 @@ class ImageSyncManager {
         if let pendingAnchor = pendingPolaroidAnchors[imageID] {
             let parts = pendingAnchor.name!.components(separatedBy: "|")
             let author = parts.count >= 3 ? parts[2] : "Unknown"
+            let textContent = parts.count >= 4 ? parts[3] : "" // 💡 텍스트 조각을 꺼냅니다!
+            let dateContent = parts.count >= 5 ? parts[4] : ""
             
-            let model = PolaroidModel(text: "", authorName: author, dateString: "", image: image)
+            // 💡 기존의 text: "" 부분을 textContent로 바꿔줍니다!
+            let model = PolaroidModel(text: textContent, authorName: author, dateString: dateContent, image: image)
             
             if let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) {
                 polaroidEntity.position = [0, 0.005, 0]
                 let anchorEntity = AnchorEntity(anchor: pendingAnchor)
                 anchorEntity.addChild(polaroidEntity)
                 
-                // 💡 여기서 실제로 화면에 붙입니다.
                 if let arView = ARManager.shared.arView {
                     arView.scene.addAnchor(anchorEntity)
-                    print("✅ [성공] 대기하던 앵커에 사진이 붙었습니다.")
+                    print("✅ [성공] 대기하던 앵커에 사진과 텍스트가 모두 붙었습니다.")
                 }
             }
             pendingPolaroidAnchors.removeValue(forKey: imageID)

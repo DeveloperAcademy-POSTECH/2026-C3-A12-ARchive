@@ -72,12 +72,17 @@ extension ARManager {
     private func processPolaroidAnchor(_ anchor: ARAnchor, name: String) {
         renderedAnchorIDs.insert(anchor.identifier)
         let parts = name.components(separatedBy: "|")
-        if parts.count >= 3 {
+        
+        // 파이프(|)로 쪼갠 조각이 4개(polaroid, ID, 작성자, 텍스트)인지 확인합니다.
+        if parts.count >= 5 { // 💡 5개 조각 확인
             let imageID = parts[1]
             let author = parts[2]
+            let textContent = parts[3]
+            let dateContent = parts[4] // 💡 5번째 조각(날짜) 추출!
             
             if let image = ImageSyncManager.shared.imageCache[imageID] {
-                let model = PolaroidModel(text: "", authorName: author, dateString: "", image: image)
+                // 💡 빈 칸 대신 꺼내온 dateContent를 쏙 넣어줍니다.
+                let model = PolaroidModel(text: textContent, authorName: author, dateString: dateContent, image: image)
                 if let entity = AREntityFactory.createPolaroidEntity(from: model) {
                     entity.position = [0, 0.005, 0]
                     let anchorEntity = AnchorEntity(anchor: anchor)
