@@ -103,4 +103,33 @@ class ARManager {
         
         arView.session.run(configuration)
     }
+    
+    // TODO: - 테스트용 ARWorldMap 초기화 후 새 ARSession 시작
+    func resetSessionForNewSpaceTest() {
+        guard let arView = arView else { return }
+        
+        // 화면에 남아있는 기존 RealityKit anchor들을 제거해서 새 공간 테스트 화면으로 정리
+        for anchor in Array(arView.scene.anchors) {
+            arView.scene.removeAnchor(anchor)
+        }
+        
+        let configuration = ARWorldTrackingConfiguration()
+        
+        // 기존 ARViewContainer의 평면 감지 설정 유지
+        configuration.planeDetection = [.horizontal, .vertical]
+        
+        if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
+            configuration.sceneReconstruction = .mesh
+        }
+        
+        if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentationWithDepth) {
+            configuration.frameSemantics.insert(.personSegmentationWithDepth)
+        } else if ARWorldTrackingConfiguration.supportsFrameSemantics(.personSegmentation) {
+            configuration.frameSemantics.insert(.personSegmentation)
+        }
+        
+        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
+        arView.session.run(configuration, options: runOptions)
+        print("[ARSession] 테스트용 새 공간 세션 시작")
+    }
 }

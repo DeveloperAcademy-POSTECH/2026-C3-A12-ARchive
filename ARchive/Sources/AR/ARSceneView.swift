@@ -42,6 +42,12 @@ struct ARSceneView: View {
                 VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()
+                        CircleButton(systemName: "arrow.counterclockwise") {
+                            // 테스트용 ARWorldMap 초기화 버튼
+                            resetCurrentWorldMapForTest()
+                        }
+                        .padding(.trailing, 4)
+                        
                         CircleButton(systemName: "line.3.horizontal.decrease") {
                             // TODO: 필터링 로직
                         }
@@ -209,6 +215,24 @@ struct ARSceneView: View {
         viewModel.currentSpace = space
         // 기본 공간과 저장 기록이 준비된 뒤 ARViewContainer를 생성해서 앱 진입 시 세션 2회 실행 방지
         isARSpaceReady = true
+    }
+    
+    // TODO: - 테스트용 ARWorldMap 초기화 버튼 액션
+    private func resetCurrentWorldMapForTest() {
+        guard let currentSpace else {
+            print("[ARWorldMap] 초기화 실패: currentSpace 없음")
+            return
+        }
+        
+        // 저장된 ARWorldMap을 비워 다른 장소에서도 새롭게 스캔할 수 있게 준비
+        DataManager.shared.clearWorldMap(for: currentSpace, context: modelContext)
+        currentSpace.worldData = nil
+        
+        // 기존 저장 기록 fallback 복원이 새 테스트 공간에 뜨지 않도록 화면 복원 목록만 비움
+        restoredPostItRecords = []
+        
+        // 현재 AR 화면과 tracking을 초기화해서 새 장소 테스트 시작
+        ARManager.shared.resetSessionForNewSpaceTest()
     }
 }
 

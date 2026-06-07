@@ -40,6 +40,14 @@ class DataManager {
         print("[SwiftData] ARSpace 저장 완료 spaceID: \(space.id)")
     }
     
+    // TODO: - 테스트용 ARWorldMap 초기화
+    func clearWorldMap(for space: ARSpaceModel, context: ModelContext) {
+        // 저장된 ARWorldMap만 초기화하고 기존 ARRecordModel 기록은 유지
+        space.worldData = nil
+        save(context: context)
+        print("[ARWorldMap] 초기화 완료 spaceID: \(space.id)")
+    }
+    
     //TODO: 작성한 기록 조회
     func fetchARRecord(context: ModelContext) -> [ARRecordModel]{
         let descriptor = FetchDescriptor<ARRecordModel>(
