@@ -151,10 +151,9 @@ struct LibraryView: View {
                 }
                 
                 //MARK: 1.5 하단 네비게이션 탭바 자리
-                RoundedRectangle(cornerRadius: 30)
-                    .frame(width:170,height:70)
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity,alignment: .center)
+                // TODO: - 시스템 TabView 탭바를 사용하므로 기존 커스텀 탭바 자리 비움
+                Spacer()
+                    .frame(height: 70)
             } //vstack end
             .padding(.horizontal,16)
             

@@ -35,7 +35,8 @@ struct OnboardingContainerView: View {
                 
             case .main:
 //                MainARView()
-                ARSceneView()
+                // TODO: - 온보딩 이후 AR/Library 기본 TabView 진입
+                ARchiveMainTabView()
             }
         }
     }
