@@ -19,3 +19,9 @@ struct CompactPolaroid: Codable {
     let i: String // imageIdentifier 또는 text (이미지 식별 데이터)
     let a: String // author (작성자)
 }
+
+// 💡 갤러리 사진 원본을 안전하게 배송하기 위한 전용 택배 상자
+struct ImagePayload: Codable {
+    let imageID: String
+    let imageData: Data
+}

@@ -98,31 +98,31 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
 //        generator.impactOccurred()
 //    }
     func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
-            guard let arView = arView else { return }
-            
-            // 💡 1. 무거운 JSON 대신 파이프(|) 기호로 초압축 이름표 생성
-            // 결과: "polaroid|이미지이름|작성자"
-            let anchorName = "polaroid|\(model.text)|\(model.authorName)"
-            
-            // 2. ARKit 고속도로(세션)에 앵커 등록 -> 상대방에게 0.01초 만에 전송됨
-            let arAnchor = ARAnchor(name: anchorName, transform: transform)
-            arView.session.add(anchor: arAnchor)
-            
-            // 3. UX 최적화: 델리게이트 기다리지 않고 내 화면에 0초 만에 즉시 렌더링
-            if let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) {
-                polaroidEntity.position = [0, 0.005, 0]
-                
-                // 💡 중요: 맨땅이 아니라 방금 만든 Native 앵커에 묶습니다.
-                let anchorEntity = AnchorEntity(anchor: arAnchor)
-                anchorEntity.addChild(polaroidEntity)
-                arView.scene.addAnchor(anchorEntity)
-            }
-            
-            let generator = UIImpactFeedbackGenerator(style: .medium)
-            generator.impactOccurred()
-            
-            print("📸 [ARManager] 내 화면 즉시 배치 및 하이브리드 앵커 전송 완료: \(anchorName)")
+        guard let arView = arView else { return }
+        
+        // 💡 핵심: 모델에 이미지가 확실히 들어있는지 확인하고 넘깁니다.
+        guard let image = model.image else {
+            print("❌ [ARManager] 폴라로이드 이미지가 없습니다. 전송을 취소합니다.")
+            return
         }
+        
+        let imageID = UUID().uuidString
+        
+        // 이제 안심하고 사용합니다.
+        ImageSyncManager.shared.imageCache[imageID] = image
+        MultipeerManager.shared.sendImage(image, withID: imageID)
+        
+        let anchorName = "polaroid|\(imageID)|\(model.authorName)"
+        let arAnchor = ARAnchor(name: anchorName, transform: transform)
+        arView.session.add(anchor: arAnchor)
+        
+        if let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) {
+            polaroidEntity.position = [0, 0.005, 0]
+            let anchorEntity = AnchorEntity(anchor: arAnchor)
+            anchorEntity.addChild(polaroidEntity)
+            arView.scene.addAnchor(anchorEntity)
+        }
+    }
     func pauseSession() {
         arView?.session.pause()
     }
@@ -136,3 +136,4 @@ class ARManager: NSObject, ARSessionDelegate { // multipeer 기술을 위해 NSO
             arView.session.delegate = self
     }
 }
+

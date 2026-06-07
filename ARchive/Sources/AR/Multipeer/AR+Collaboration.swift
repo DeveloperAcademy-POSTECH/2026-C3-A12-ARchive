@@ -1,113 +1,91 @@
-//
-//  AR+Collaboration.swift
-//  ARchive
-//
-//  Created by DS on 6/5/26.
-//
-
 import ARKit
 import RealityKit
 import Foundation
 
 extension ARManager {
     
-    // MARK: - 📡 [1] ARKit 순수 공간 지도 커밋 및 분기 송신
+    // MARK: - 📡 네트워크 동기화
     func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
-            guard let encodedData = try? NSKeyedArchiver.archivedData(withRootObject: data, requiringSecureCoding: true) else { return }
-            
-            let isCritical = (data.priority == .critical)
-            
-            // ❌ 기존 코드 (에러 발생)
-            // MultipeerManager.shared.sendToAllPeers(encodedData, reliably: isCritical)
-            
-            // ✅ 수정된 코드 (sendData로 변경!)
-            MultipeerManager.shared.sendData(encodedData, reliably: isCritical)
-        }
+        guard let encodedData = try? NSKeyedArchiver.archivedData(withRootObject: data, requiringSecureCoding: true) else { return }
+        MultipeerManager.shared.sendData(encodedData, reliably: data.priority == .critical)
+    }
     
-    // 수신한 네트워크 바이트를 내 AR 엔진 세션에 실시간 업데이트
     func receiveCollaborationData(_ collaborationData: ARSession.CollaborationData) {
         arView?.session.update(with: collaborationData)
     }
     
-    // MARK: - 📌 [2] 원격 주파수 이정표 수신 및 문자열 압축 해제 처리소
+    // MARK: - 📌 앵커 처리 루프 (함수 분리형)
     func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
         guard let arView = arView else { return }
-        print("🔔 [AR킷 시스템] 새로운 이정표 \(anchors.count)개 동기화 감지 완료.")
         
         for anchor in anchors {
+            // 중복 및 본인 앵커 필터링
+            if anchor.sessionIdentifier == arView.session.identifier || renderedAnchorIDs.contains(anchor.identifier) { continue }
             guard let name = anchor.name else { continue }
             
-            // 🚨 [무한 루프 방지 필터] 내가 내 폰에서 화면 터치로 직접 생성한 앵커라면,
-            // 이미 placePostIt() 함수에서 선제 렌더링을 끝냈으므로 중복 생성을 막기 위해 패스합니다.
-            if let anchorSessionID = anchor.sessionIdentifier,
-               anchorSessionID == arView.session.identifier {
-                continue
-            }
-            
-            // 이미 화면에 그려진 인스턴스 식별자 목록에 있다면 중복 처리 제외
-            if renderedAnchorIDs.contains(anchor.identifier) {
-                continue
-            }
-            
-            // 👥 케이스 A: 상대방의 물리적 위치 앵커가 잡힌 경우 (방법 1의 핵심 조건)
-            if let participantAnchor = anchor as? ARParticipantAnchor {
+            // 👥 케이스 A: 상대방 위치 감지 시 '공유 준비 완료' 상태로 전환
+            if anchor is ARParticipantAnchor {
                 renderedAnchorIDs.insert(anchor.identifier)
-                print("🔗 [AR+Collaboration] 🥳 상대방과의 동기화 명찰(ARParticipantAnchor) 확보 성공!")
+                processParticipantAnchor(anchor)
                 
-                let anchorEntity = AnchorEntity(anchor: participantAnchor)
-                let sphere = ModelEntity(mesh: MeshResource.generateSphere(radius: 0.03), materials: [SimpleMaterial(color: .green, isMetallic: true)])
-                anchorEntity.addChild(sphere)
-                arView.scene.addAnchor(anchorEntity)
-                continue
-            }
-            
-            // 🎁 케이스 B: 파이프라인을 타고 넘어온 초경량 압축 포스트잇 해독
-            if name.hasPrefix("postit|") {
-                renderedAnchorIDs.insert(anchor.identifier)
-                
-                // 파이프(|) 기호로 잘라 문자열 배열로 해체
-                let parts = name.components(separatedBy: "|")
-                // index: 0 -> "postit", 1 -> text, 2 -> authorName, 3 -> colorName
-                if parts.count >= 4 {
-                    let text = parts[1]
-                    let author = parts[2]
-                    let color = parts[3]
-                    
-                    print("🎨 [AR+Collaboration] 파이프 압축 해제 성공 ➡️ 상대방의 포스트잇을 화면에 고정합니다. (작성자: \(author))")
-                    
-                    let model = PostItModel(text: text, authorName: author, dateString: "", colorName: color)
-                    if let postItEntity = AREntityFactory.createPostItEntity(from: model) {
-                        postItEntity.position = [0, 0.005, 0]
-                        
-                        // 💡 중요: 맨땅 좌표가 아니라 ARKit이 실시간으로 동기화해주는 Native Anchor 위에 탑승시킵니다.
-                        let anchorEntity = AnchorEntity(anchor: anchor)
-                        anchorEntity.addChild(postItEntity)
-                        arView.scene.addAnchor(anchorEntity)
-                    }
+                // 💡 [우선순위 2 해결] 공간 동기화 완료 상태 업데이트
+                DispatchQueue.main.async {
+                    // ARSceneViewModel에 접근하여 공유 준비 완료 알림
+                    // (ViewModel 인스턴스가 전역 혹은 싱글톤으로 관리되고 있다면 이 방식 사용)
+                    // 만약 ARSceneViewModel이 뷰마다 생성된다면, NotificationCenter를 사용하는 것을 권장합니다.
+                    NotificationCenter.default.post(name: NSNotification.Name("ARSpaceSynced"), object: nil)
                 }
             }
-            
-            // 📸 케이스 C: 파이프라인을 타고 넘어온 초경량 압축 폴라로이드 해독
+            // 🎁 케이스 B: 포스트잇
+            else if name.hasPrefix("postit|") {
+                processPostItAnchor(anchor, name: name)
+            }
+            // 📸 케이스 C: 폴라로이드
             else if name.hasPrefix("polaroid|") {
-                renderedAnchorIDs.insert(anchor.identifier)
-                
-                let parts = name.components(separatedBy: "|")
-                // index: 0 -> "polaroid", 1 -> imageText/ID, 2 -> authorName
-                if parts.count >= 3 {
-                    let imageText = parts[1]
-                    let author = parts[2]
-                    
-                    print("📸 [AR+Collaboration] 파이프 압축 해제 성공 ➡️ 상대방의 폴라로이드를 화면에 고정합니다. (작성자: \(author))")
-                    
-                    let model = PolaroidModel(text: imageText, authorName: author, dateString: "")
-                    if let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) {
-                        polaroidEntity.position = [0, 0.005, 0]
-                        
-                        let anchorEntity = AnchorEntity(anchor: anchor)
-                        anchorEntity.addChild(polaroidEntity)
-                        arView.scene.addAnchor(anchorEntity)
-                    }
+                processPolaroidAnchor(anchor, name: name)
+            }
+        }
+    }
+    
+    // MARK: - 개별 처리 함수 (유지보수성 향상)
+    private func processParticipantAnchor(_ anchor: ARAnchor) {
+        let anchorEntity = AnchorEntity(anchor: anchor)
+        let sphere = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [SimpleMaterial(color: .green, isMetallic: true)])
+        anchorEntity.addChild(sphere)
+        arView?.scene.addAnchor(anchorEntity)
+    }
+    
+    private func processPostItAnchor(_ anchor: ARAnchor, name: String) {
+        renderedAnchorIDs.insert(anchor.identifier)
+        let parts = name.components(separatedBy: "|")
+        if parts.count >= 4 {
+            let model = PostItModel(text: parts[1], authorName: parts[2], dateString: "", colorName: parts[3])
+            if let entity = AREntityFactory.createPostItEntity(from: model) {
+                entity.position = [0, 0.005, 0]
+                let anchorEntity = AnchorEntity(anchor: anchor)
+                anchorEntity.addChild(entity)
+                arView?.scene.addAnchor(anchorEntity)
+            }
+        }
+    }
+    
+    private func processPolaroidAnchor(_ anchor: ARAnchor, name: String) {
+        renderedAnchorIDs.insert(anchor.identifier)
+        let parts = name.components(separatedBy: "|")
+        if parts.count >= 3 {
+            let imageID = parts[1]
+            let author = parts[2]
+            
+            if let image = ImageSyncManager.shared.imageCache[imageID] {
+                let model = PolaroidModel(text: "", authorName: author, dateString: "", image: image)
+                if let entity = AREntityFactory.createPolaroidEntity(from: model) {
+                    entity.position = [0, 0.005, 0]
+                    let anchorEntity = AnchorEntity(anchor: anchor)
+                    anchorEntity.addChild(entity)
+                    arView?.scene.addAnchor(anchorEntity)
                 }
+            } else {
+                ImageSyncManager.shared.pendingPolaroidAnchors[imageID] = anchor
             }
         }
     }

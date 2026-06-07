@@ -32,6 +32,7 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
         browser.startBrowsingForPeers()
     }
     
+    // MARK: - 🚀 전송 로직 (공간 지도 & 사진)
     func sendData(_ data: Data, reliably: Bool = true) {
         guard !session.connectedPeers.isEmpty else {
             let now = Date()
@@ -53,20 +54,51 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
         }
     }
     
-    // MARK: - MCSessionDelegate
-    func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {
-        // 오직 ARKit '공간 지도(CollaborationData)' 수신 및 주입만 처리합니다.
-        if let collaborationData = try? NSKeyedUnarchiver.unarchivedObject(ofClass: ARSession.CollaborationData.self, from: data) {
-            
-            if collaborationData.priority == .critical || data.count > 50000 {
-                print("🧱 [Multipeer] 🚨 중요 공간 지도 수신 성공! (크기: \(data.count) bytes)")
+    // 갤러리 사진을 압축해서 데이터로 쏘는 전용 함수
+    func sendImage(_ image: UIImage, withID imageID: String) {
+        guard let imageData = image.jpegData(compressionQuality: 0.4) else { return }
+        
+        let payload = ImagePayload(imageID: imageID, imageData: imageData)
+        guard let encoded = try? JSONEncoder().encode(payload) else { return }
+        
+        var packet = Data("IMAGE:".utf8)
+        packet.append(encoded)
+        
+        sendData(packet, reliably: true)
+        print("📤 [Multipeer] 갤러리 사진 배송 시작! (ID: \(imageID), 용량: \(imageData.count) bytes)")
+    }
+    
+    // MARK: - 📥 MCSessionDelegate (수신 로직)
+    func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {            
+            // 📸 1. 사진 데이터 처리
+            if data.starts(with: "IMAGE:".utf8) {
+                let payloadData = data.dropFirst(6)
+                if let payload = try? JSONDecoder().decode(ImagePayload.self, from: payloadData),
+                   let image = UIImage(data: payload.imageData) {
+                    DispatchQueue.main.async {
+                        ImageSyncManager.shared.receiveSharedImage(image, withID: payload.imageID)
+                    }
+                }
+                return // 💡 맞습니다! 사진 처리가 끝났으므로 여기서 함수를 강제 종료(탈출)합니다.
             }
             
-            DispatchQueue.main.async {
-                ARManager.shared.receiveCollaborationData(collaborationData)
+        print("📥 [Multipeer] \(peerID.displayName)님으로부터 데이터 수신 완료! (크기: \(data.count) bytes)")
+            
+            do {
+                // try? 대신 try를 써서 에러의 진짜 원인을 잡습니다.
+                if let collaborationData = try NSKeyedUnarchiver.unarchivedObject(ofClass: ARSession.CollaborationData.self, from: data) {
+                    print("✅ [Multipeer] 공간 지도 압축 해제 성공! AR 엔진에 주입합니다.")
+                    DispatchQueue.main.async {
+                        ARManager.shared.receiveCollaborationData(collaborationData)
+                    }
+                } else {
+                    print("⚠️ [Multipeer] 압축은 풀렸지만 CollaborationData 포맷이 아닙니다.")
+                }
+            } catch {
+                // 여기서 에러가 난다면 iOS 버전 문제이거나 데이터 찌끄러기 문제입니다.
+                print("❌ [Multipeer] 공간 지도 압축 해제 실패: \(error.localizedDescription)")
             }
         }
-    }
     
     func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
         DispatchQueue.main.async {
@@ -77,6 +109,8 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
                 print("⏳ [Multipeer] \(peerID.displayName)님과 연결을 시도 중입니다...")
             case .notConnected:
                 print("❌ [Multipeer] \(peerID.displayName)님과 연결이 끊어졌습니다.")
+                self.advertiser.startAdvertisingPeer()
+                self.browser.startBrowsingForPeers()
             @unknown default: break
             }
         }
