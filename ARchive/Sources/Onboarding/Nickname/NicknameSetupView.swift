@@ -44,6 +44,7 @@ struct NicknameSetupView: View {
             
             OnboardingButton(buttonText: "시작하기") {
                 if viewModel.isValid {
+                    viewModel.saveNickname()
                     withAnimation { currentFlow = .permissionGuide }
                 }
             }

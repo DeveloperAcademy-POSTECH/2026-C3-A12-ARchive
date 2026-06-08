@@ -28,7 +28,6 @@ class PolaroidCreateViewModel: ObservableObject {
     var currentPolaroidModel: PolaroidModel {
         PolaroidModel(
             text: inputText,
-            authorName: "제나", // TODO: 실제 로그인 유저 연동
             image: polaroidImage == UIImage() ? nil : polaroidImage
         )
     }
