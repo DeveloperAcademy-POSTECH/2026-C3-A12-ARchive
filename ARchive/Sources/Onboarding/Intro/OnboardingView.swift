@@ -21,11 +21,10 @@ struct OnboardingView: View {
                     ForEach(Array(viewModel.pages.enumerated()), id: \.offset) { index, page in
                         VStack(spacing: 32) {
                             VStack(spacing: 0) {
-                                // 임시 텍스트 칩 (OnboardingChip 컴포넌트가 있다면 교체)
-                                Text(viewModel.chips[index].text)
-                                    .foregroundColor(viewModel.chips[index].textColor)
-                                    .padding(.bottom, 24)
-                                
+                                //상단 칩
+                                viewModel.chips[index]
+                                    .padding(.bottom, 26)
+                                //온보딩 텍스트
                                 Text(page.title)
                                     .font(.SFProText.black.font(size: 34))
                                     .foregroundStyle(.white)
