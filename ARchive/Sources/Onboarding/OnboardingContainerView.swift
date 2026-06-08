@@ -35,17 +35,10 @@ struct OnboardingContainerView: View {
                 NicknameSetupView(currentFlow: $currentFlow)
                 
             case .permissionGuide:
-                PermissionGuideView(hasSeenGuide: Binding(
-                    get: { currentFlow == .main },
-                    set: { isSeen in
-                        if isSeen {
-                            currentFlow = .main
-                        }
-                    }
-                ))
+                            // 💡 엄청나게 깔끔해졌죠? 다른 뷰들과 똑같이 리모컨만 던져주면 끝입니다!
+                            PermissionGuideView(currentFlow: $currentFlow)
                 
             case .main:
-//                MainARView()
                 ARSceneView()
             }
         }

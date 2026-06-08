@@ -49,7 +49,7 @@ struct NicknameSetupView: View {
             OnboardingButton(buttonText: "시작하기") {
                 // 닉네임 저장
                 if !nickname.trimmingCharacters(in: .whitespaces).isEmpty {
-                    withAnimation{  currentFlow = .main }
+                    withAnimation{  currentFlow = .permissionGuide }
                 }
             }
             .disabled(nickname.isEmpty)
