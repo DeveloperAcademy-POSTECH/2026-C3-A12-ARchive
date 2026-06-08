@@ -12,77 +12,57 @@ import CoreBluetooth
 struct PermissionGuideView: View {
     @Binding var currentFlow: AppFlowState
     
+    
+    
     var body: some View {
-        VStack(alignment: .leading, spacing: 50) {
-            Spacer()
-            
-            Text("ARchive를 보다 원활히 \n사용하기 위해서 약관동의가 필요합니다")
-                .multilineTextAlignment(.leading)
-                .font(Font.custom("SFProText-bold", size: 28))
-                .foregroundStyle(.white)
-//                .foregroundColor(.gray)
+        VStack {
+            VStack(alignment: .leading, spacing: 32){
+                Image(.logo)
+                    .font(.system(size: 70))
+                    .foregroundColor(.white)
+                Text("실시간 AR환경을 위한 \n약관동의가 필요해요")
+                    .font(Font.custom("SFProText-bold", size: 28))
+                    .foregroundColor(.white)
+                    .padding(.top,-10)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top,100)
+            .padding(.horizontal,10)
+            .padding(.bottom, 62)
             
             // 권한 세부 안내 카드
-            VStack(alignment: .leading, spacing: 40) {
-                HStack(spacing: 15) {
-                    Image(systemName: "camera.fill")
-                        .font(.title)
-                        .foregroundColor(.blue)
-                    VStack(alignment: .leading) {
-                        Text("카메라 (필수)")
-                            .bold()
-                            .foregroundStyle(.white)
-                        Text("현실 공간을 인식하고 AR 기록을 벽에 붙이기 위해 사용합니다.")
-                            .fixedSize(horizontal: false, vertical: true)
-                            .multilineTextAlignment(.leading)
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
-                }
+            VStack(alignment: .leading, spacing: 10) {
                 
-                HStack(spacing: 15) {
-                    Image(systemName: "antenna.radiowaves.left.and.right")
-                        .font(.title)
-                        .foregroundColor(.blue)
-                    VStack(alignment: .leading) {
-                        Text("블루투스 (필수)")
-                            .bold()
-                            .foregroundStyle(.white)
-                        Text("실시간으로 주변 팀원들과 동시성 공간을 연결합니다.")
-                            .fixedSize(horizontal: false, vertical: true)
-                            .multilineTextAlignment(.leading)
-                            .font(.caption)
-                            .foregroundColor(.gray)
-                    }
-                }
+                PermissionCardRow(
+                    systemIconName: "camera.fill",
+                    title: "카메라 (필수)",
+                    description: "현실 공간을 인식하고 AR 기록을 벽에 붙이기 위해 사용합니다."
+                )
+                
+                PermissionCardRow(
+                    systemIconName: "antenna.radiowaves.left.and.right",
+                    title: "블루투스 (필수)",
+                    description: "실시간으로 주변 팀원들과 동시성 공간을 연결합니다."
+                )
                 
             }
-            .padding()
-            .background(Color.gray.opacity(0.1))
-            .cornerRadius(16)
-            
-            Text("추후에 설정 앱에서 \n옵션을 바꿀 수 있음요")
-                .multilineTextAlignment(.leading)
-                .font(Font.custom("SFProText-bold", size: 28))
-                .foregroundStyle(.white)
             
             Spacer()
             
-            Button {
+            Text("추후에 설정 앱에서 옵션을 바꿀 수 있습니다")
+                .multilineTextAlignment(.center)
+                .font(Font.custom("SFProText-bold", size: 13))
+                .foregroundStyle(.gray)
+                .padding(.bottom, 12)
+            
+            
+            OnboardingButton(buttonText: "시작하기") {
                 withAnimation {
-                    currentFlow = .main                }
-            } label: {
-                Text("계속")
-                    .bold()
-                    .foregroundColor(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding()
-                    .background(Color.blue)
-                    .cornerRadius(14)
+                    currentFlow = .main
+                }
             }
-            .padding(.horizontal)
         }
-        .padding()
+        .padding(.horizontal,20)
         .background(Color(.blackBg))
     }
 }
