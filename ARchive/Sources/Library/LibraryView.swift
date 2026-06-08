@@ -155,7 +155,7 @@ struct LibraryView: View {
                         .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.5),value: isPhotoTab)
                         
                         VStack{
-                            Text(makePostItTitle(from: makePostItModel(from: postItRecords[currentPostItIndex]).text))
+                            Text(makeContentTitle(from: makePostItModel(from: postItRecords[currentPostItIndex]).text))
                                 .font(.largeTitle)
                                 .foregroundStyle(.white)
                                 .padding(10)
@@ -181,13 +181,13 @@ struct LibraryView: View {
             }
         }
         .onAppear {
-            // PostIt 기록 조회
+            // library 진입하자 마자 PostIt 기록 조회
             loadSavedPostIts()
         }
     }
     //spring 애니메이션. response는 속도, dampingFraction은 출렁거리는 텐션을 바꿀 수 있음.
     
-    // TODO: - ARRecordModel을  Library에 연결
+    // TODO: - ARRecordModel을  Library에 연결 - postIt
     private func loadSavedPostIts() {
         let records = DataManager.shared.fetchARRecord(context: modelContext)
         postItRecords = records.filter { record in
@@ -238,7 +238,7 @@ struct LibraryView: View {
     }
     
     // TODO: - 저장된 PostIt 본문에서 Library 제목 생성
-    private func makePostItTitle(from text: String) -> String {
+    private func makeContentTitle(from text: String) -> String {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedText.isEmpty else { return "" }
         

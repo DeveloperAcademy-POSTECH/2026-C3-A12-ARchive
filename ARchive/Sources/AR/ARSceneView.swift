@@ -68,7 +68,8 @@ struct ARSceneView: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                         
                         CircleButton(systemName: "photo") {
-                            viewModel.selectedDestination = .polaroid
+                            //폴라로이드 버튼 누르면 이동 + 알림창 띄워지는 거랑 동시 작동이어서 멈춤.
+                            //viewModel.selectedDestination = .polaroid
                             viewModel.isMenuExpanded = false
                             viewModel.showPhotoAlert = true
                         }

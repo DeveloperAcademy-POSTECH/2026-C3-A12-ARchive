@@ -156,6 +156,14 @@ class DataManager {
         return matrix
     }
     
+    //TODO: UIImage -> Data로 변환
+    func UIimageToData(image: UIImage) -> Data? {
+        let image = UIImage(named: "imagefile")
+        let data = image?.jpegData(compressionQuality: 0.8)
+        print("JPEG로 변환 성공: \(data)")
+        return data
+    }
+    
     //TODO: Library 조회
     //내가 작성한 ARRecordModel 목록 조회, content Type에 따라서 적절히 변환해서 보여주기
     func fetchMyARRecord(authorID: String,context: ModelContext) -> [ARRecordModel]{
