@@ -26,8 +26,8 @@ struct OnboardingView: View {
                                     .padding(.bottom, 20)
                                 //온보딩 텍스트
                                 Text(page.title)
-                                    .font(.SFProText.black.font(size: 34))
-                                    .foregroundStyle(.white)
+                                    .font(.SFProText.medium.font(size: 34))
+                                    .foregroundStyle(.softWhite)
                                     .multilineTextAlignment(.center)
                             }
                             .frame(maxWidth: .infinity)
@@ -49,7 +49,7 @@ struct OnboardingView: View {
                 HStack(spacing: 8) {
                     ForEach(0..<viewModel.pages.count, id: \.self) { index in
                         Capsule()
-                            .fill(viewModel.currentPage == index ? Color.white : Color.gray.opacity(0.5))
+                            .fill(viewModel.currentPage == index ? Color.softWhite : Color.gray.opacity(0.5))
                             .frame(width: viewModel.currentPage == index ? 20 : 6, height: 6)
                             .animation(.easeInOut, value: viewModel.currentPage)
                     }
