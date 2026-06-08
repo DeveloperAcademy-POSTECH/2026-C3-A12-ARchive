@@ -10,8 +10,7 @@ import AVFoundation
 import CoreBluetooth
 
 struct PermissionGuideView: View {
-    // 이 스위치가 true가 되는 순간 부모 뷰(ARSceneView)에서 AR 카메라 ON
-    @Binding var hasSeenGuide: Bool
+    @Binding var currentFlow: AppFlowState
     
     
     
@@ -59,7 +58,7 @@ struct PermissionGuideView: View {
             
             OnboardingButton(buttonText: "시작하기") {
                 withAnimation {
-                    hasSeenGuide = true
+                    currentFlow = .main
                 }
             }
         }
@@ -69,6 +68,5 @@ struct PermissionGuideView: View {
 }
 
 #Preview {
-    PermissionGuideView(hasSeenGuide: .constant(false))
-}
+    PermissionGuideView(currentFlow: .constant(.permissionGuide))}
 

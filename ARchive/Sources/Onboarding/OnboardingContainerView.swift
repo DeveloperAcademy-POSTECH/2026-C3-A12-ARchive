@@ -8,13 +8,6 @@
 import SwiftUI
 
 // 💡 1. 앱의 진입 흐름을 정의하는 Enum 만들기 (숫자로 저장되도록 Int 채택)
-enum AppFlowState: Int {
-    case onboarding = 0  // 1단계: 온보딩 슬라이드
-    case login = 1       // 2단계: 애플 로그인
-    case nickname = 2    // 3단계: 닉네임 설정
-    case permissionGuide = 3 // 4단계: 권한 안내 가이드
-    case main = 4        // 5단계: AR 메인 화면
-}
 
 struct OnboardingContainerView: View {
     // 💡 2. 3개였던 Bool 변수를 단 '하나'의 숫자로 매핑해 보관! (기본값은 0번 온보딩)
@@ -35,17 +28,9 @@ struct OnboardingContainerView: View {
                 NicknameSetupView(currentFlow: $currentFlow)
                 
             case .permissionGuide:
-                PermissionGuideView(hasSeenGuide: Binding(
-                    get: { currentFlow == .main },
-                    set: { isSeen in
-                        if isSeen {
-                            currentFlow = .main
-                        }
-                    }
-                ))
+                PermissionGuideView(currentFlow: $currentFlow)
                 
             case .main:
-//                MainARView()
                 ARSceneView()
             }
         }
