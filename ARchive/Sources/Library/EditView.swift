@@ -8,15 +8,26 @@
 //사진, 포스트잇 공통 에딧뷰
 
 import SwiftUI
+import SwiftData
 
 struct EditView: View {
+    @Environment(\.modelContext) private var modelContext
     @State private var isEditing = false
+    @State private var editableText: String
     @FocusState private var isInputActive: Bool
     @Binding var toEditView: Bool
-    @Binding var content: PostItData
+    let record: ARRecordModel
     
     // 부모뷰의 네임스페이스를 전달받는 변수
     var animation: Namespace.ID
+    
+    // TODO: - SwiftData ARRecordModel을 직접 수정하기 위한 초기화
+    init(toEditView: Binding<Bool>, record: ARRecordModel, animation: Namespace.ID) {
+        self._toEditView = toEditView
+        self.record = record
+        self.animation = animation
+        self._editableText = State(initialValue: Self.postItText(from: record))
+    }
     
     var body: some View {
         ZStack(alignment: .top) {
@@ -31,7 +42,7 @@ struct EditView: View {
                 
                 ZStack(alignment: .top) {
                     RoundedRectangle(cornerRadius: 20)
-                        .fill(content.color)
+                        .fill(postItColor.color)
                         //.matchedGeometryEffect(id: "postit", in: animation)
                         .shadow(radius: 20)
                         .onTapGesture {
@@ -39,14 +50,14 @@ struct EditView: View {
                             isInputActive = true
                         }
                     if isEditing {
-                        TextEditor(text: $content.content)
+                        TextEditor(text: $editableText)
                             .font(.title2.bold())
                             .foregroundColor(.black)
                             .padding(20)
                             .scrollContentBackground(.hidden)
                             .focused($isInputActive)
                     } else {
-                        Text(content.content)
+                        Text(editableText)
                             .font(.title2.bold())
                             .foregroundColor(.black)
                             .padding(28)
@@ -77,6 +88,7 @@ struct EditView: View {
                 // 우측 버튼들
                 if isEditing {
                     Button("완료") {
+                        saveEditedPostIt()
                         isEditing = false
                         isInputActive = false
                     }
@@ -121,6 +133,38 @@ struct EditView: View {
             toEditView = false //큰 포스트잇 화면 해제
         }
     }
+    
+    // TODO: - ARRecordModel에서 PostIt text 추출
+    private static func postItText(from record: ARRecordModel) -> String {
+        guard let content = record.content else { return "" }
+        
+        switch content {
+        case .postIt(let text, _):
+            return text
+        case .polaroid:
+            // TODO: Polaroid
+            return ""
+        }
+    }
+    
+    // TODO: - ARRecordModel에서 PostIt color 가져오기
+    private var postItColor: PostItColor {
+        guard let content = record.content else { return .yellow }
+        
+        switch content {
+        case .postIt(_, let colorHex):
+            return PostItColor(rawValue: colorHex) ?? .yellow
+        case .polaroid:
+            // TODO: Polaroid
+            return .yellow
+        }
+    }
+    
+    // TODO: - 수정한 내용을 SwiftData에 저장
+    private func saveEditedPostIt() {
+        record.content = .postIt(text: editableText, colorHex: postItColor.rawValue)
+        record.updatedAt = Date()
+        DataManager.shared.save(context: modelContext)
+        print("[Library] PostIt 수정 저장 완료 recordID: \(record.id)")
+    }
 }
-
-

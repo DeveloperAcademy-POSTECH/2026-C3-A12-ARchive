@@ -31,7 +31,9 @@ struct OnboardingContainerView: View {
                 PermissionGuideView(currentFlow: $currentFlow)
                 
             case .main:
-                ARSceneView()
+//                MainARView()
+                // TODO: - 온보딩 이후 AR/Library 기본 TabView 진입
+                ARchiveMainTabView()
             }
         }
     }
