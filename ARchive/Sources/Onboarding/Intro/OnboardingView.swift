@@ -23,7 +23,7 @@ struct OnboardingView: View {
                             VStack(spacing: 0) {
                                 //상단 칩
                                 viewModel.chips[index]
-                                    .padding(.bottom, 26)
+                                    .padding(.bottom, 20)
                                 //온보딩 텍스트
                                 Text(page.title)
                                     .font(.SFProText.black.font(size: 34))
