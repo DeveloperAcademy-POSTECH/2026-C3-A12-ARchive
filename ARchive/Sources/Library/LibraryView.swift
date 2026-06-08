@@ -6,37 +6,27 @@
 //
 
 import SwiftUI
+import SwiftData
 
 //MARK: -LibraryView-
 struct LibraryView: View {
+    @Environment(\.modelContext) private var modelContext
+    
     //애니메이션
     @State private var isPhotoTab = false //false:postIt, true:photo
     @State private var toEditView = false
     @State private var scrollID: Int? = 0
     @State private var selectedIndex: Int? = 0
     var currentIndex: Int {scrollID ?? 0}
+    var currentPostItIndex: Int { min(centerIndex ?? 0, max(postItRecords.count - 1, 0)) }
     @State private var centerIndex: Int? = 0
     
     //for GeomeryEffect
     @Namespace private var animation
     //for keyboard
     @FocusState private var isInputActive: Bool
-    
-    
-    
-    
-    //테스트용 예시 데이터
-    @State private var postIts: [PostItData] = {
-        let colors: [Color] = [.yellow, .green, .pink, .orange, .cyan]
-        return (0..<30).map { i in
-            PostItData(
-                title: "내용요약 \(i+1)",
-                date: "26.05.\(30+i)",
-                content: "\(i+1)번째 포스트잇 내용\n터치해서 수정해보세요!",
-                color: colors[i % colors.count]
-            )
-        }
-    }()
+    //원본 데이터는 ARRecordModel
+    @State private var postItRecords: [ARRecordModel] = []
     
         let contentActiveWidth: CGFloat = 140   // 중앙 큰 네모 너비
         let contentActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
@@ -84,20 +74,49 @@ struct LibraryView: View {
                 //MARK: 1.3 컨텐츠
                 
                 ZStack(alignment:.top){
-                    GeometryReader{proxy in
-                        ScrollView(isPhotoTab ? .vertical : .horizontal,showsIndicators: false)
-                        {
-                            let dynamicLayout = isPhotoTab
-                            ? AnyLayout(VStackLayout(alignment:.trailing,spacing:16))
-                            : AnyLayout(HStackLayout(alignment:.bottom,spacing:16))
+                    if postItRecords.isEmpty {
+                        // TODO: 빈 상태 표시
+                        VStack(spacing: 12) {
+                            Image(systemName: "note.text")
+                                .font(.system(size: 44))
+                                .foregroundStyle(.gray)
                             
-                            dynamicLayout{
-                                ForEach(0..<postIts.count,id: \.self){
-                                    index in
-                                    let isCenter = (centerIndex == index)
-                                    RoundedRectangle(cornerRadius: isCenter ? 16 : 6)
-                                    
-                                        .fill(isCenter ? postIts[index].color : Color.gray)
+                            Text("저장된 포스트잇이 없습니다")
+                                .font(.title3)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(.white)
+                        }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    } else {
+                        GeometryReader{proxy in
+                            ScrollView(isPhotoTab ? .vertical : .horizontal,showsIndicators: false)
+                            {
+                                let dynamicLayout = isPhotoTab
+                                ? AnyLayout(VStackLayout(alignment:.trailing,spacing:16))
+                                : AnyLayout(HStackLayout(alignment:.bottom,spacing:16))
+                                
+                                dynamicLayout{
+                                    ForEach(0..<postItRecords.count,id: \.self){
+                                        index in
+                                        let isCenter = (centerIndex == index)
+                                        let postItModel = makePostItModel(from: postItRecords[index])
+                                        
+                                        // TODO: Library 애니메이션 유지를 위해 선택/비선택 PostIt 모두 같은 컨테이너 구조 사용
+                                        ZStack(alignment: .topLeading) {
+                                            RoundedRectangle(cornerRadius: isCenter ? 18 : 6)
+                                                .fill(isCenter ? makePostItColor(from: postItModel.colorName) : Color.gray)
+                                            
+                                            if isCenter {
+                                                // TODO: 선택된 PostIt에만 저장된 본문 표시
+                                                Text(postItModel.text.isEmpty ? " " : postItModel.text)
+                                                    .font(Font.SFProText.semibold.font(size: 20))
+                                                    .foregroundStyle(makePostItTextColor(from: postItModel.colorName))
+                                                    .minimumScaleFactor(0.5)
+                                                    .lineLimit(4)
+                                                    .padding(12)
+                                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                            }
+                                        }
                                         //.matchedGeometryEffect(id: "postit", in: animation)
                                         .frame(
                                             width: isPhotoTab
@@ -113,57 +132,130 @@ struct LibraryView: View {
                                         } //editview로 이동
                                         .animation(.spring(response: 0.9,dampingFraction: 0.8,blendDuration:0.5),value:isCenter)
                                         .id(index)
+                                    }
                                 }
+                                .scrollTargetLayout()
                             }
-                            .scrollTargetLayout()
+                            .scrollTargetBehavior(.viewAligned)
+                            .scrollPosition(id: $centerIndex, anchor: .center)
+                            .frame(maxWidth:.infinity, alignment: isPhotoTab ? .trailing : .center)
+                            .safeAreaPadding(
+                                isPhotoTab ? .vertical : .horizontal,
+                                isPhotoTab
+                                ? (proxy.size.height / 2-(contentActiveHeight/2))
+                                : (proxy.size.width / 2-(contentActiveWidth/2))
+                            )
+                            //햅틱
+                            .sensoryFeedback(.selection,trigger: centerIndex)
                         }
-                        .scrollTargetBehavior(.viewAligned)
-                        .scrollPosition(id: $centerIndex, anchor: .center)
-                        .frame(maxWidth:.infinity, alignment: isPhotoTab ? .trailing : .center)
-                        .safeAreaPadding(
-                            isPhotoTab ? .vertical : .horizontal,
-                            isPhotoTab
-                            ? (proxy.size.height / 2-(contentActiveHeight/2))
-                            : (proxy.size.width / 2-(contentActiveWidth/2))
+                        .offset(
+                            x: !isPhotoTab ? 0 : 0,
+                            y: !isPhotoTab ? 330 : 0
                         )
-                        //햅틱
-                        .sensoryFeedback(.selection,trigger: centerIndex)
+                        .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.5),value: isPhotoTab)
+                        
+                        VStack{
+                            Text(makePostItTitle(from: makePostItModel(from: postItRecords[currentPostItIndex]).text))
+                                .font(.largeTitle)
+                                .foregroundStyle(.white)
+                                .padding(10)
+                            Text(postItRecords[currentPostItIndex].createdAt.formatted(date: .numeric, time: .omitted))
+                                .font(.headline)
+                                .foregroundStyle(.white)
+                        }.offset(
+                            x: !isPhotoTab ? 0 : -60,
+                            y: !isPhotoTab ? 150 : +200
+                        ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                     }
-                    .offset(
-                        x: !isPhotoTab ? 0 : 0,
-                        y: !isPhotoTab ? 330 : 0
-                    )
-                    .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.5),value: isPhotoTab)
-                    
-                    VStack{
-                        Text(postIts[centerIndex ?? 0].title)
-                            .font(.largeTitle)
-                            .foregroundStyle(.white)
-                            .padding(10)
-                        Text(postIts[centerIndex ?? 0].date)
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                    }.offset(
-                        x: !isPhotoTab ? 0 : -60,
-                        y: !isPhotoTab ? 150 : +200
-                    ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
-                    
                 }
                 
                 //MARK: 1.5 하단 네비게이션 탭바 자리
-                // TODO: - 시스템 TabView 탭바를 사용하므로 기존 커스텀 탭바 자리 비움
                 Spacer()
                     .frame(height: 70)
             } //vstack end
             .padding(.horizontal,16)
             
             //포스트잇 수정
-            if toEditView {
-                EditView(toEditView: $toEditView, content: $postIts[centerIndex ?? 0], animation: animation)
+            if toEditView && !postItRecords.isEmpty {
+                EditView(toEditView: $toEditView, record: postItRecords[currentPostItIndex], animation: animation)
             }
+        }
+        .onAppear {
+            // PostIt 기록 조회
+            loadSavedPostIts()
         }
     }
     //spring 애니메이션. response는 속도, dampingFraction은 출렁거리는 텐션을 바꿀 수 있음.
+    
+    // TODO: - ARRecordModel을  Library에 연결
+    private func loadSavedPostIts() {
+        let records = DataManager.shared.fetchARRecord(context: modelContext)
+        postItRecords = records.filter { record in
+            guard let content = record.content else { return false }
+            
+            switch content {
+            case .postIt:
+                return true
+            case .polaroid:
+                // TODO: Polaroid
+                return false
+            }
+        }
+        
+        centerIndex = postItRecords.isEmpty ? nil : 0
+        //로그 확인용
+        print("[Library] 저장된 PostIt 로드 완료 count: \(postItRecords.count)")
+    }
+    
+    // TODO: - SwiftData ARRecordModel을 기존 PostItModel로 변환
+    private func makePostItModel(from record: ARRecordModel) -> PostItModel {
+        guard let content = record.content else {
+            return PostItModel(
+                text: "",
+                authorName: record.nickName,
+                dateString: record.createdAt.formatted(date: .numeric, time: .omitted),
+                colorName: PostItColor.yellow.rawValue
+            )
+        }
+        
+        switch content {
+        case .postIt(let text, let colorHex):
+            return PostItModel(
+                text: text,
+                authorName: record.nickName,
+                dateString: record.createdAt.formatted(date: .numeric, time: .omitted),
+                colorName: colorHex
+            )
+        case .polaroid:
+            // TODO: Polaroid
+            return PostItModel(
+                text: "",
+                authorName: record.nickName,
+                dateString: record.createdAt.formatted(date: .numeric, time: .omitted),
+                colorName: PostItColor.yellow.rawValue
+            )
+        }
+    }
+    
+    // TODO: - 저장된 PostIt 본문에서 Library 제목 생성
+    private func makePostItTitle(from text: String) -> String {
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return "" }
+        
+        return String(trimmedText.prefix(10))
+    }
+    
+    // TODO: - SwiftData에 저장된 colorName을 Library 표시용 Color로 변환
+    private func makePostItColor(from colorName: String) -> Color {
+        guard let postItColor = PostItColor(rawValue: colorName) else { return .yellow }
+        return postItColor.color
+    }
+    
+    // TODO: - SwiftData에 저장된 colorName을 Library 선택 PostIt 텍스트색으로 변환
+    private func makePostItTextColor(from colorName: String) -> Color {
+        guard let postItColor = PostItColor(rawValue: colorName) else { return PostItColor.yellow.textColor }
+        return postItColor.textColor
+    }
 }
 
 #Preview {
