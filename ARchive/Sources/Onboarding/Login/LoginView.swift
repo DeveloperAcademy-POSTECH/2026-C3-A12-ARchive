@@ -14,7 +14,7 @@ struct LoginView: View {
     
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.blackBg.ignoresSafeArea()
             VStack {
                 Image(.logo)
                     .padding(.top, 330)
@@ -32,7 +32,7 @@ struct LoginView: View {
                 .frame(height: 58)
                 .clipShape(.capsule)
                 .padding(.horizontal, 24)
-                .padding(.bottom, 50)
+                .padding(.bottom, 10)
             }
         }
     }

@@ -14,7 +14,7 @@ struct OnboardingView: View {
     
     var body: some View {
         ZStack {
-            Color.black.ignoresSafeArea()
+            Color.blackBg.ignoresSafeArea()
             
             VStack {
                 TabView(selection: $viewModel.currentPage) {
