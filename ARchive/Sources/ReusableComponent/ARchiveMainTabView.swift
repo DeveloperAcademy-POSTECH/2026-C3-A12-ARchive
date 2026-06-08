@@ -20,7 +20,7 @@ struct ARchiveMainTabView: View {
         TabView(selection: $selectedTab) {
             ARSceneView()
                 .tabItem {
-                    Label("AR", systemImage: "viewfinder")
+                    Label("AR", systemImage: "plus.viewfinder")
                 }
                 .tag(ARchiveMainTab.ar)
             
