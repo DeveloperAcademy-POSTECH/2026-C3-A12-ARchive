@@ -2,7 +2,7 @@
 //  LoginView.swift
 //  ARchive
 //
-//  Created by DS on 5/31/26.
+//  Created by DS on 6/8/26.
 //
 
 import SwiftUI
@@ -10,7 +10,7 @@ import AuthenticationServices
 
 struct LoginView: View {
     @Binding var currentFlow: AppFlowState
-//    @Binding var isAppleAuthenticated: Bool
+    @State private var viewModel = LoginViewModel() // ViewModel 연결
     
     var body: some View {
         ZStack {
@@ -20,15 +20,12 @@ struct LoginView: View {
                     .padding(.top, 330)
                     
                 Spacer()
+                
                 SignInWithAppleButton(.continue) { request in
                     request.requestedScopes = [.fullName, .email]
                 } onCompletion: { result in
-                    switch result {
-                    case .success(_):
+                    viewModel.handleLoginResult(result) {
                         withAnimation { currentFlow = .nickname }
-                    case .failure(let error):
-                        // 🚨 시트가 안 뜨거나 에러가 나면 Xcode 하단 콘솔창에 이유가 찍힙니다!
-                        print("❌ 애플 로그인 에러 이유: \(error.localizedDescription)")
                     }
                 }
                 .signInWithAppleButtonStyle(.white)
@@ -42,6 +39,5 @@ struct LoginView: View {
 }
 
 #Preview {
-//    LoginView(isAppleAuthenticated: .constant(false))
-    LoginView(currentFlow: .constant(AppFlowState.login))
+    LoginView(currentFlow: .constant(.login))
 }
