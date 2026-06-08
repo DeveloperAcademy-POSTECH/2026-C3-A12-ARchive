@@ -10,6 +10,7 @@ import SwiftUI
 struct NicknameSetupView: View {
     @Binding var currentFlow: AppFlowState
     @State private var viewModel = NicknameSetupViewModel() // ViewModel 연결
+    @FocusState private var isNicknameFocused: Bool
     
     var body: some View {
         VStack {
@@ -27,8 +28,9 @@ struct NicknameSetupView: View {
                     .font(.SFProText.regular.font(size: 20))
                     .foregroundColor(.gray)
                 )
+                .focused($isNicknameFocused)
                 .foregroundColor(.softWhite)
-                .font(viewModel.nickname.isEmpty ? .SFProText.medium.font(size: 20) : .SFProText.black.font(size: 20))
+                .font(viewModel.nickname.isEmpty ? .SFProText.medium.font(size: 20) : .SFProText.semibold.font(size: 20))
                 // onChange 로직은 ViewModel의 didSet으로 이동되어 코드가 깔끔해졌습니다!
                 .padding(.bottom, -10)
                 .padding(.top, 30)
@@ -53,6 +55,10 @@ struct NicknameSetupView: View {
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .padding(.horizontal, 20)
         .background(Color.blackBg.ignoresSafeArea())
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isNicknameFocused = false
+        }
     }
 }
 
