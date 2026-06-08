@@ -56,7 +56,7 @@ struct NicknameSetupView: View {
             .ignoresSafeArea(.keyboard, edges: .bottom) //키보드 고정
         }
         .padding(.horizontal,20)
-        .background(Color.black.ignoresSafeArea())
+        .background(Color.blackBg.ignoresSafeArea())
     }
 }
 
