@@ -39,6 +39,20 @@ struct ARSceneView: View {
                         .ignoresSafeArea()
                 }
                 
+                if viewModel.isPostItReadyForPlacement || viewModel.isPolaroidReadyForPlacement {
+                    VStack {
+                        HStack {
+                            CircleButton(systemName: "chevron.left") {
+                                withAnimation(.spring()) { dragOffset = .zero }
+                                viewModel.discardPlacement()
+                            }
+                            .padding(.leading, 16)
+                            Spacer()
+                        }
+                        Spacer()
+                    }
+                }
+                
                 VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()
@@ -68,7 +82,7 @@ struct ARSceneView: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                         
                         CircleButton(systemName: "photo") {
-                            viewModel.selectedDestination = .polaroid
+//                            viewModel.selectedDestination = .polaroid
                             viewModel.isMenuExpanded = false
                             viewModel.showPhotoAlert = true
                         }
