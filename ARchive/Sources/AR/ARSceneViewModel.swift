@@ -112,7 +112,15 @@ class ARSceneViewModel {
         }
         pendingPostItModel = nil
         pendingPolaroidModel = nil
-
+    }
+    
+    // 배치 시 뒤로가기 버튼
+    func discardPlacement() {
+        isPostItReadyForPlacement = false
+        isPolaroidReadyForPlacement = false
+        
+        pendingPostItModel = nil
+        pendingPolaroidModel = nil
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직
