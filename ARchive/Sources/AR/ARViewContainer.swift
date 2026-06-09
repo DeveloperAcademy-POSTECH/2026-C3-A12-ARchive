@@ -8,11 +8,13 @@
 import SwiftUI
 import RealityKit
 import ARKit
+import UIKit
 
 // TODO: RealityKit과 ARKit을 연결하는 틀 (LiDAR 전용)
 struct ARViewContainer: UIViewRepresentable {
     let isMeshVisible: Bool
     let worldMapData: Data?
+    // TODO: - PostIt과 Polaroid를 함께 복원하기 위한 ARRecordModel 목록
     let postItRecords: [ARRecordModel]
     
     init(isMeshVisible: Bool, worldMapData: Data? = nil, postItRecords: [ARRecordModel] = []) {
@@ -23,6 +25,7 @@ struct ARViewContainer: UIViewRepresentable {
     
     class Coordinator: NSObject, ARCoachingOverlayViewDelegate, ARSessionDelegate {
         var appliedWorldMapDataSize: Int?
+        // TODO: - 기존 이름은 유지하되 PostIt/Polaroid 공통 복원 기록으로 사용
         var postItRecords: [ARRecordModel] = []
         var restoredAnchorIDs: Set<UUID> = []
         var restoredRecordIDs: Set<UUID> = []
@@ -36,16 +39,21 @@ struct ARViewContainer: UIViewRepresentable {
             for anchor in anchors {
                 guard !restoredAnchorIDs.contains(anchor.identifier),
                       let record = postItRecords.first(where: { $0.anchorID == anchor.identifier }),
-                      !restoredRecordIDs.contains(record.id),
-                      let postItModel = makePostItModel(from: record) else { continue }
+                      !restoredRecordIDs.contains(record.id) else { continue }
                 
                 restoredAnchorIDs.insert(anchor.identifier)
                 restoredRecordIDs.insert(record.id)
                 
                 Task { @MainActor in
-                    // 저장된 anchorID와 복원된 ARAnchor.identifier가 일치할 때 PostIt Entity만 재생성
-                    print("[PostIt Restore] ARAnchor 매칭 복원 anchorID: \(anchor.identifier), recordID: \(record.id)")
-                    ARManager.shared.restorePostIt(on: anchor, model: postItModel)
+                    if let postItModel = makePostItModel(from: record) {
+                        // 저장된 anchorID와 복원된 ARAnchor.identifier가 일치할 때 PostIt Entity 재생성
+                        print("[PostIt Restore] ARAnchor 매칭 복원 anchorID: \(anchor.identifier), recordID: \(record.id)")
+                        ARManager.shared.restorePostIt(on: anchor, model: postItModel)
+                    } else if let polaroidModel = makePolaroidModel(from: record) {
+                        // 저장된 anchorID와 복원된 ARAnchor.identifier가 일치할 때 Polaroid Entity 재생성
+                        print("[Polaroid Restore] ARAnchor 매칭 복원 anchorID: \(anchor.identifier), recordID: \(record.id)")
+                        ARManager.shared.restorePolaroid(on: anchor, model: polaroidModel)
+                    }
                 }
             }
         }
@@ -63,36 +71,58 @@ struct ARViewContainer: UIViewRepresentable {
                     colorName: colorHex
                 )
             case .polaroid:
-                // TODO: Polaroid 복원은 PostIt 저장/복원 안정화 이후 연결
+                // TODO: Polaroid 복원은 makePolaroidModel(from:)에서 처리
                 return nil
             }
         }
         
-        // TODO: - ARWorldMap anchor 매칭 전에도 저장된 transform으로 PostIt fallback 복원
+        // TODO: - SwiftData ARRecordModel을 기존 PolaroidModel 흐름으로 변환
+        private func makePolaroidModel(from record: ARRecordModel) -> PolaroidModel? {
+            guard let content = record.content else { return nil }
+            
+            switch content {
+            case .postIt:
+                return nil
+            case .polaroid(let text, let imageData):
+                return PolaroidModel(
+                    text: text,
+                    authorName: record.nickName,
+                    dateString: record.createdAt.formatted(date: .abbreviated, time: .omitted),
+                    image: UIImage(data: imageData)
+                )
+            }
+        }
+        
+        // TODO: - ARWorldMap anchor 매칭 전에도 저장된 transform으로 PostIt/Polaroid fallback 복원
         func restorePostItsFromSavedTransforms() {
             for record in postItRecords {
                 guard !restoredRecordIDs.contains(record.id),
-                      let postItModel = makePostItModel(from: record),
                       let transformData = record.transformData,
                       let transform = DataManager.shared.decodeTransform(from: transformData) else { continue }
                 
                 restoredRecordIDs.insert(record.id)
                 
                 Task { @MainActor in
-                    // ARWorldMap relocalization 전에도 저장된 transform 위치에 PostIt을 표시
-                    print("[PostIt Restore] transform fallback 복원 anchorID: \(record.anchorID), recordID: \(record.id)")
-                    ARManager.shared.restorePostIt(at: transform, model: postItModel)
+                    if let postItModel = makePostItModel(from: record) {
+                        // ARWorldMap relocalization 전에도 저장된 transform 위치에 PostIt을 표시
+                        print("[PostIt Restore] transform fallback 복원 anchorID: \(record.anchorID), recordID: \(record.id)")
+                        ARManager.shared.restorePostIt(at: transform, model: postItModel)
+                    } else if let polaroidModel = makePolaroidModel(from: record) {
+                        // ARWorldMap relocalization 전에도 저장된 transform 위치에 Polaroid를 표시
+                        print("[Polaroid Restore] transform fallback 복원 anchorID: \(record.anchorID), recordID: \(record.id)")
+                        ARManager.shared.restorePolaroid(at: transform, model: polaroidModel)
+                    }
                 }
             }
         }
         
-        // TODO: - relocalization 시간을 준 뒤 transform fallback 복원 예약
+        // TODO: - relocalization 시간을 준 뒤 PostIt/Polaroid transform fallback 복원 예약
         func scheduleFallbackRestoreIfNeeded() {
             guard !didScheduleFallbackRestore else { return }
             didScheduleFallbackRestore = true
             
             Task { @MainActor in
-                // ARWorldMap relocalization과 anchor 복원을 먼저 기다린 뒤 fallback 복원
+                // ARWorldMap relocalization과 anchor 복원을 먼저 기다린 뒤 PostIt/Polaroid fallback 복원
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 self.restorePostItsFromSavedTransforms()
             }
