@@ -29,7 +29,6 @@ class PolaroidCreateViewModel: ObservableObject {
         PolaroidModel(
             text: inputText,
             authorName: "제나", // TODO: 실제 로그인 유저 연동
-            dateString: "26.05.30(토)", // TODO: 시스템 날짜 연동
             image: polaroidImage == UIImage() ? nil : polaroidImage
         )
     }

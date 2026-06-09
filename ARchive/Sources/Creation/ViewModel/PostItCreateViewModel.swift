@@ -22,7 +22,6 @@ class PostItCreateViewModel: ObservableObject {
         PostItModel(
                 text: contentText,
                 authorName: "제나",
-                dateString: "26.06.02(화)",
                 colorName: selectedColor.rawValue
             )
         }
