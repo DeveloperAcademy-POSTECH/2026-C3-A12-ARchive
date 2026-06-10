@@ -35,6 +35,9 @@ class ARSceneViewModel {
     var pendingPostItModel: PostItModel? = nil
     var pendingPolaroidModel: PolaroidModel? = nil
     
+    var restoredPostItRecords: [ARRecordModel] = []
+    var isARSpaceReady: Bool = false
+    
     //temporary
     var nickName: String = "euno"
     var authorID: String = "user-123"
@@ -47,32 +50,35 @@ class ARSceneViewModel {
     // 충돌 알림용
     var showOverlapAlert: Bool = false
     
+    let currentNickname = "euno"
+    let currentAuthorID = "user-123"
+    
     // 드래그가 끝났을 때의 로직 처리
-        func handleDragEnded(at location: CGPoint) -> Bool {
-            // 손을 뗀 자리에 이미 다른 물체가 놓여있다면?
-            if ARManager.shared.isSpaceOccupied(at: location) {
-                print("실패: 겹침 문제 발생")
-                
-                // 에러용 진동
-                let failureGenerator = UINotificationFeedbackGenerator()
-                failureGenerator.notificationOccurred(.error)
-                
-                showOverlapAlert = true
-                
-                return false
-            }
+    func handleDragEnded(at location: CGPoint) -> Bool {
+        // 손을 뗀 자리에 이미 다른 물체가 놓여있다면?
+        if ARManager.shared.isSpaceOccupied(at: location) {
+            print("실패: 겹침 문제 발생")
             
-            // 자리가 비었다면 원래대로
-            if let transform = ARManager.shared.getTransform(at: location) {
-                pendingTransform = transform
-                ARManager.shared.pauseSession()
-                showConfirmAlert = true
-                return true
-            } else {
-                print("실패: 평면을 찾지 못함")
-                return false
-            }
+            // 에러용 진동
+            let failureGenerator = UINotificationFeedbackGenerator()
+            failureGenerator.notificationOccurred(.error)
+            
+            showOverlapAlert = true
+            
+            return false
         }
+        
+        // 자리가 비었다면 원래대로
+        if let transform = ARManager.shared.getTransform(at: location) {
+            pendingTransform = transform
+            ARManager.shared.pauseSession()
+            showConfirmAlert = true
+            return true
+        } else {
+            print("실패: 평면을 찾지 못함")
+            return false
+        }
+    }
     
     // 알림창에서 '확인'을 눌렀을 때의 로직
     //동기 함수.
@@ -196,5 +202,60 @@ class ARSceneViewModel {
         withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
             isMenuExpanded.toggle()
         }
+    }
+    
+    // TODO: - SwiftData 저장을 위한 modelContext 및 기본 ARSpaceModel 주입
+    func setupCurrentSpace() {
+        guard let context = modelContext else {
+            print("[에러] ModelContext가 주입되지 않아 공간을 설정할 수 없습니다.")
+            return
+        }
+        
+        let space: ARSpaceModel
+        
+        if let savedSpace = DataManager.shared.fetchDefaultARSpace(context: context) {
+            space = savedSpace
+        } else {
+            // 앱 재실행 복원을 위해 매번 UUID를 새로 쓰지 않고 기본 ARSpaceModel을 저장해서 재사용
+            let newSpace = ARSpaceModel(spaceName: "기본 공간")
+            DataManager.shared.saveARSpace(newSpace, context: context)
+            space = newSpace
+        }
+        
+        currentSpace = space
+        restoredPostItRecords = DataManager.shared.fetchARRecords(spaceID: space.id, context: context)
+        // AR 공간 준비 및 복원 대상 기록 확인용 로그
+        print("[ARScene] 공간 준비 완료 spaceID: \(space.id), restoredPostItCount: \(restoredPostItRecords.count)")
+        
+        nickName = currentNickname
+        authorID = currentAuthorID
+        spaceID = space.id
+//        modelContext = modelContext
+        currentSpace = space
+        // 기본 공간과 저장 기록이 준비된 뒤 ARViewContainer를 생성해서 앱 진입 시 세션 2회 실행 방지
+        isARSpaceReady = true
+    }
+    
+    // TODO: - 테스트용 ARWorldMap 초기화 버튼 액션
+    func resetCurrentWorldMapForTest() {
+        guard let currentSpace else {
+            print("[ARWorldMap] 초기화 실패: currentSpace 없음")
+            return
+        }
+        
+        guard let context = modelContext else {
+            print("[ARWorldMap] 초기화 실패: ModelContext 없음")
+            return
+        }
+        
+        // 저장된 ARWorldMap을 비워 다른 장소에서도 새롭게 스캔할 수 있게 준비
+        DataManager.shared.clearWorldMap(for: currentSpace, context: context)
+        currentSpace.worldData = nil
+        
+        // 기존 저장 기록 fallback 복원이 새 테스트 공간에 뜨지 않도록 화면 복원 목록만 비움
+        restoredPostItRecords = []
+        
+        // 현재 AR 화면과 tracking을 초기화해서 새 장소 테스트 시작
+        ARManager.shared.resetSessionForNewSpaceTest()
     }
 }
