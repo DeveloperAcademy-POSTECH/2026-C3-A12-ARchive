@@ -78,6 +78,32 @@ class ARManager: NSObject, ARSessionDelegate {
         arView.scene.addAnchor(anchor)
     }
     
+    // TODO: - ARWorldMap에서 복원된 ARAnchor에 Polaroid Entity 재연결
+    func restorePolaroid(on arAnchor: ARAnchor, model: PolaroidModel) {
+        guard let arView = arView else { return }
+        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return }
+        
+        polaroidEntity.position = [0, 0.005, 0]
+        
+        // 저장된 ARAnchor identifier와 매칭된 anchor에 Polaroid Entity만 다시 부착
+        let anchor = AnchorEntity(anchor: arAnchor)
+        anchor.addChild(polaroidEntity)
+        arView.scene.addAnchor(anchor)
+    }
+    
+    // TODO: - 저장된 transform으로 Polaroid Entity fallback 복원
+    func restorePolaroid(at transform: simd_float4x4, model: PolaroidModel) {
+        guard let arView = arView else { return }
+        guard let polaroidEntity = AREntityFactory.createPolaroidEntity(from: model) else { return }
+        
+        polaroidEntity.position = [0, 0.005, 0]
+        
+        // ARWorldMap anchor 매칭이 늦어질 때도 저장된 위치에 Polaroid를 먼저 보여주기
+        let anchor = AnchorEntity(world: transform)
+        anchor.addChild(polaroidEntity)
+        arView.scene.addAnchor(anchor)
+    }
+    
     // 폴라로이드 부착 함수
     func placePolaroid(at transform: simd_float4x4, model: PolaroidModel) -> UUID? {
         guard let arView = arView else { return nil }

@@ -72,12 +72,12 @@ struct PolaroidCreateView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        // TODO: CloudKit 저장 함수 연결
+                        /*// TODO: Polaroid는 실제 AR 배치 후 anchorID가 생긴 시점에 SwiftData로 저장
                         viewModel.savePolaroidToCloudKit(
                             anchorID: UUID(),
                             authorID: "User_Jenna",
                             spaceID: UUID()
-                        )
+                        )*/
                         print("폴라로이드 저장하기")
                         createdPolaroidModel = viewModel.currentPolaroidModel
                         isReadyForPlacement = true
