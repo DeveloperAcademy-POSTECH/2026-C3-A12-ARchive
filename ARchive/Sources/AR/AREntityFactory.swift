@@ -21,7 +21,7 @@ enum AREntityFactory {
             .frame(width: 300, height: 300)
         
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 3.0 // 레티나 디스플레이급 선명도를 위해 스케일 업
+        renderer.scale = 2.0 // 레티나 디스플레이급 선명도를 위해 스케일 업
         
         guard let uiImage = renderer.uiImage,
               let cgImage = uiImage.cgImage else { return nil }
@@ -55,7 +55,7 @@ enum AREntityFactory {
             .frame(width: 300, height: 400)
         
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 3.0
+        renderer.scale = 2.0
         
         guard let uiImage = renderer.uiImage,
               let cgImage = uiImage.cgImage else { return nil }

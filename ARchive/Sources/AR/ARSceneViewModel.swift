@@ -107,12 +107,12 @@ class ARSceneViewModel {
                             ARManager.shared.resumeSession()
                             didResumeSessionForWorldMap = true
                             
-                            Task { @MainActor in
-                                // ARAnchor가 ARSession에 반영될 시간을 짧게 준 뒤 ARWorldMap을 비동기로 저장
-                                try? await Task.sleep(nanoseconds: 500_000_000)
-                                print("[ARWorldMap] 저장 요청 시작 spaceID: \(currentSpace.id)")
-                                DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
-                            }
+                            Task.detached(priority: .background) {
+                                                    // 백그라운드에서 안전하게 맵 데이터 직렬화 및 파일 저장 수행
+                                                    print("[ARWorldMap] 백그라운드 저장 시작")
+                                                    DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
+                                                    print("[ARWorldMap] 백그라운드 저장 완료")
+                                                }
                         }
                     }
                 }
