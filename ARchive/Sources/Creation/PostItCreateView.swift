@@ -56,12 +56,12 @@ struct PostItCreateView: View {
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
-                        // TODO: CloudKit 저장 함수 연결
+                        /*//TODO: CloudKit 저장 함수 연결
                         viewModel.savePostIt(
                             anchorID: UUID(),
                             authorID: "User_123",
                             spaceID: UUID()
-                        )
+                        )*/
                         print("포스트잇 저장하기")
                         isFocused = false
                         createdPostItModel = viewModel.currentPostItModel

@@ -16,9 +16,9 @@ struct LibraryView: View {
     //애니메이션
     @State private var isPhotoTab = false //false:postIt, true:photo
     @State private var toEditView = false
-    @State private var scrollID: Int? = 0
-    @State private var selectedIndex: Int? = 0
-    var currentIndex: Int {scrollID ?? 0}
+    //@State private var scrollID: Int? = 0
+    //@State private var selectedIndex: Int? = 0
+    //var currentIndex: Int {scrollID ?? 0}
     // TODO: - 현재 선택된 Library 탭에 맞는 SwiftData 기록 목록 사용
     var currentRecords: [ARRecordModel] { isPhotoTab ? polaroidRecords : postItRecords }
     var currentContentIndex: Int { min(centerIndex ?? 0, max(currentRecords.count - 1, 0)) }
@@ -27,7 +27,7 @@ struct LibraryView: View {
     //for GeomeryEffect
     @Namespace private var animation
     //for keyboard
-    @FocusState private var isInputActive: Bool
+    //@FocusState private var isInputActive: Bool
     //원본 데이터는 ARRecordModel
     @State private var postItRecords: [ARRecordModel] = []
     // TODO: - Library 사진 탭에 표시할 SwiftData Polaroid 기록
@@ -161,9 +161,9 @@ struct LibraryView: View {
                                         .onTapGesture {
                                             // TODO: Polaroid 수정 화면 연결
                                             if !isPhotoTab {
-                                                toEditView = true
+                                                toEditView = true //editview로 이동
                                             }
-                                        } //editview로 이동
+                                        }
                                         .animation(.spring(response: 0.9,dampingFraction: 0.8,blendDuration:0.5),value:isCenter)
                                         .id(index)
                                     }
@@ -215,13 +215,13 @@ struct LibraryView: View {
             }
         }
         .onAppear {
-            // library 진입하자 마자 PostIt/Polaroid 기록 조회
+            // library 진입하자 마자 PostIt 기록 조회
             loadSavedPostIts()
         }
     }
     //spring 애니메이션. response는 속도, dampingFraction은 출렁거리는 텐션을 바꿀 수 있음.
     
-    // TODO: - ARRecordModel을  Library에 연결 - postIt/polaroid
+    // TODO: - ARRecordModel을  Library에 연결 - postIt
     private func loadSavedPostIts() {
         let records = DataManager.shared.fetchARRecord(context: modelContext)
         postItRecords = records.filter { record in
@@ -231,7 +231,6 @@ struct LibraryView: View {
             case .postIt:
                 return true
             case .polaroid:
-                // TODO: Polaroid
                 return false
             }
         }
@@ -337,7 +336,6 @@ struct LibraryView: View {
         if isPhotoTab {
             return Color(red: 0.98, green: 0.98, blue: 0.98)
         }
-        
         return makePostItColor(from: postItModel.colorName)
     }
 }

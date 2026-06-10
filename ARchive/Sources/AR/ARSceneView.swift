@@ -21,7 +21,6 @@ struct ARSceneView: View {
     //test 용
     private let currentNickname = "euno"
     private let currentAuthorID = "user-123"
-    private let currentSpaceID = UUID()
     
     var body: some View {
         NavigationStack {
@@ -76,7 +75,6 @@ struct ARSceneView: View {
                         .padding(.trailing)
                         .transition(.move(edge: .top).combined(with: .opacity))
                     }
-                    
                     Spacer()
                 }
                 

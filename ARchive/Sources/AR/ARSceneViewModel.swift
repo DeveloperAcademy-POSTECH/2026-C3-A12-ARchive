@@ -16,7 +16,6 @@ class ARSceneViewModel {
     var showMesh: Bool = false
     var showConfirmAlert: Bool = false
     var pendingTransform: simd_float4x4? = nil
-    var pendingContent: ARContentType? = nil
     var isMenuExpanded: Bool = false
     
     var selectedDestination: CreateMode? = nil
@@ -51,7 +50,7 @@ class ARSceneViewModel {
             pendingTransform = transform
             ARManager.shared.pauseSession()
             showConfirmAlert = true
-//            isPostItReadyForPlacement = false
+//          isPostItReadyForPlacement = false
             return true
         } else {
             print("실패: 평면을 찾지 못함")

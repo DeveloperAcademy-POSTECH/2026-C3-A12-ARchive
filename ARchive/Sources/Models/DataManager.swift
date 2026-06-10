@@ -61,7 +61,7 @@ class DataManager {
         }
     }
     
-    // MARK: - 앱 재실행 복원을 위한 기본 ARSpaceModel 조회
+    // TODO: - 앱 재실행 복원을 위한 기본 ARSpaceModel 조회
     func fetchDefaultARSpace(context: ModelContext) -> ARSpaceModel? {
         let defaultSpaceName = "기본 공간"
         let descriptor = FetchDescriptor<ARSpaceModel>(
@@ -80,7 +80,7 @@ class DataManager {
         }
     }
     
-    // MARK: - 같은 AR 공간에 저장된 기록 조회
+    // TODO: - 같은 AR 공간에 저장된 기록 조회
     func fetchARRecords(spaceID: UUID, context: ModelContext) -> [ARRecordModel]{
         let descriptor = FetchDescriptor<ARRecordModel>(
             predicate: #Predicate { record in
@@ -99,7 +99,7 @@ class DataManager {
         }
     }
     
-    // MARK: - ARWorldMap 저장을 위한 현재 ARSession 맵 저장
+    // TODO: - ARWorldMap 저장을 위한 현재 ARSession 맵 저장
     func saveCurrentWorldMap(from session: ARSession, to space: ARSpaceModel, context: ModelContext) {
         session.getCurrentWorldMap { worldMap, error in
             if let error {
@@ -156,13 +156,6 @@ class DataManager {
         return matrix
     }
     
-    //TODO: UIImage -> Data로 변환
-    func UIimageToData(image: UIImage) -> Data? {
-        let image = UIImage(named: "imagefile")
-        let data = image?.jpegData(compressionQuality: 0.8)
-        print("JPEG로 변환 성공: \(data)")
-        return data
-    }
     
     //TODO: Library 조회
     //내가 작성한 ARRecordModel 목록 조회, content Type에 따라서 적절히 변환해서 보여주기
