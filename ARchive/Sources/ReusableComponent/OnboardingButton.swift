@@ -15,12 +15,12 @@ struct OnboardingButton: View {
         Button(action: action) {
             Text(buttonText)
                 .font(.SFProText.bold.font(size: 22))
-                .foregroundStyle(.black)
+                .foregroundStyle(.blackBg)
                 .frame(maxWidth: .infinity)
                 .frame(height: 58)
                 .background(
                     Capsule()
-                        .fill(.white)
+                        .fill(.softWhite)
                 )
         }
         .buttonStyle(.plain)

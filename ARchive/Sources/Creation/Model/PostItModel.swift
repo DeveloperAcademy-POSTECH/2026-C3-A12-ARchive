@@ -14,10 +14,16 @@ struct PostItModel {
     var dateString: String
     var colorName: String
     
-    init(text: String, authorName: String, dateString: String? = nil, colorName: String) {
+    init(text: String, authorName: String? = nil, dateString: String? = nil, colorName: String) {
         self.text = text
-        self.authorName = authorName
+//        self.authorName = authorName
         self.colorName = colorName
+        
+        if let providedName = authorName {
+            self.authorName = providedName
+        } else {
+            self.authorName = UserDefaults.standard.string(forKey: "userNickname") ?? "알 수 없음"
+        }
         
         if let providedDate = dateString {
             self.dateString = providedDate

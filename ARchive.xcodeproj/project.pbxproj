@@ -280,7 +280,9 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ARchive/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "_ar-collab._tcp";
 				INFOPLIST_KEY_NSCameraUsageDescription = "AR 공간 스캔 및 실시간 사진 촬영을 위해 카메라 권한이 필요합니다.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "주변 기기와 연결하여 실시간으로 AR공간을 동기화하기 위해 권한이 필요합니다.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩 권한이 필요합니다.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
@@ -334,7 +336,9 @@
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = ARchive/Info.plist;
+				INFOPLIST_KEY_LSApplicationCategoryType = "_ar-collab._tcp";
 				INFOPLIST_KEY_NSCameraUsageDescription = "AR 공간 스캔 및 실시간 사진 촬영을 위해 카메라 권한이 필요합니다.";
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "주변 기기와 연결하여 실시간으로 AR공간을 동기화하기 위해 권한이 필요합니다.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "폴라로이드 제작을 위해 사진첩 권한이 필요합니다.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;

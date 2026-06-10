@@ -19,10 +19,10 @@ struct PermissionGuideView: View {
             VStack(alignment: .leading, spacing: 32){
                 Image(.logo)
                     .font(.system(size: 70))
-                    .foregroundColor(.white)
+                    .foregroundColor(.softWhite)
                 Text("실시간 AR환경을 위한 \n약관동의가 필요해요")
                     .font(Font.custom("SFProText-bold", size: 28))
-                    .foregroundColor(.white)
+                    .foregroundColor(.softWhite)
                     .padding(.top,-10)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -42,7 +42,7 @@ struct PermissionGuideView: View {
                 PermissionCardRow(
                     systemIconName: "antenna.radiowaves.left.and.right",
                     title: "블루투스 (필수)",
-                    description: "실시간으로 주변 팀원들과 동시성 공간을 연결합니다."
+                    description: "실시간으로 주변 팀원들과 동시성 공간을 연결하기위해 사용합니다."
                 )
                 
             }
@@ -51,7 +51,7 @@ struct PermissionGuideView: View {
             
             Text("추후에 설정 앱에서 옵션을 바꿀 수 있습니다")
                 .multilineTextAlignment(.center)
-                .font(Font.custom("SFProText-bold", size: 13))
+                .font(Font.custom("SFProText-medium", size: 13))
                 .foregroundStyle(.gray)
                 .padding(.bottom, 12)
             

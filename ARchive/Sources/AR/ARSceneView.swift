@@ -38,6 +38,20 @@ struct ARSceneView: View {
                         .ignoresSafeArea()
                 }
                 
+                if viewModel.isPostItReadyForPlacement || viewModel.isPolaroidReadyForPlacement {
+                    VStack {
+                        HStack {
+                            CircleButton(systemName: "chevron.left") {
+                                withAnimation(.spring()) { dragOffset = .zero }
+                                viewModel.discardPlacement()
+                            }
+                            .padding(.leading, 16)
+                            Spacer()
+                        }
+                        Spacer()
+                    }
+                }
+                
                 VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()
@@ -47,10 +61,10 @@ struct ARSceneView: View {
                         }
                         .padding(.trailing, 4)
                         
-                        CircleButton(systemName: "line.3.horizontal.decrease") {
-                            // TODO: 필터링 로직
-                        }
-                        .padding(.trailing, 4)
+//                        CircleButton(systemName: "line.3.horizontal.decrease") {
+//                            // TODO: 필터링 로직
+//                        }
+//                        .padding(.trailing, 4)
                         
                         CircleButton(systemName: viewModel.isMenuExpanded ? "xmark" : "plus") {
                             viewModel.toggleMenu()
@@ -67,8 +81,7 @@ struct ARSceneView: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                         
                         CircleButton(systemName: "photo") {
-                            //폴라로이드 버튼 누르면 이동 + 알림창 띄워지는 거랑 동시 작동이어서 멈춤.
-                            //viewModel.selectedDestination = .polaroid
+//                            viewModel.selectedDestination = .polaroid
                             viewModel.isMenuExpanded = false
                             viewModel.showPhotoAlert = true
                         }
@@ -169,6 +182,12 @@ struct ARSceneView: View {
                 if viewModel.selectedImage.size != .zero {
                     viewModel.selectedDestination = .polaroid
                 }
+            }
+            // 충돌용 알림
+            .alert("배치 실패", isPresented: $viewModel.showOverlapAlert) {
+                Button("확인", role: .cancel) { }
+            } message: {
+                Text("해당 위치에는 이미 다른 기록이 존재하여 붙일 수 없습니다. 다른 위치에 다시 시도해 주세요.")
             }
             
             .alert("선택된 위치에 부착하시겠습니까?", isPresented: $viewModel.showConfirmAlert) {

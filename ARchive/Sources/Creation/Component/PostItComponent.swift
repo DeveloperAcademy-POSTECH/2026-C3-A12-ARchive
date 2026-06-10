@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct PostItComponent: View {
+//    @AppStorage("userNickname") var myNickname: String = "닉네임"
     let postItModel : PostItModel
     var isCompact: Bool = false
     

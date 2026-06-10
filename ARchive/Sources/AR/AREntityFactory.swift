@@ -21,7 +21,7 @@ enum AREntityFactory {
             .frame(width: 300, height: 300)
         
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 3.0 // 레티나 디스플레이급 선명도를 위해 스케일 업
+        renderer.scale = 2.0 // 레티나 디스플레이급 선명도를 위해 스케일 업
         
         guard let uiImage = renderer.uiImage,
               let cgImage = uiImage.cgImage else { return nil }
@@ -36,6 +36,9 @@ enum AREntityFactory {
             // 10cm x 10cm 크기의 얇은 평면 생성
             let mesh = MeshResource.generatePlane(width: 0.1, depth: 0.1)
             let entity = ModelEntity(mesh: mesh, materials: [material])
+            
+            // 충돌 형체 자동 생성
+            entity.generateCollisionShapes(recursive: true)
             
             return entity
         } catch {
@@ -52,7 +55,7 @@ enum AREntityFactory {
             .frame(width: 300, height: 400)
         
         let renderer = ImageRenderer(content: view)
-        renderer.scale = 3.0
+        renderer.scale = 2.0
         
         guard let uiImage = renderer.uiImage,
               let cgImage = uiImage.cgImage else { return nil }
@@ -66,6 +69,9 @@ enum AREntityFactory {
             // 10cm x 13.3cm 크기의 평면 생성 (3:4 비율 유지)
             let mesh = MeshResource.generatePlane(width: 0.1, depth: 0.1333)
             let entity = ModelEntity(mesh: mesh, materials: [material])
+            
+            // 충돌 형체 자동 생성
+            entity.generateCollisionShapes(recursive: true)
             
             return entity
         } catch {

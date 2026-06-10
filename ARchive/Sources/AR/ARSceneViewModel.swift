@@ -44,19 +44,35 @@ class ARSceneViewModel {
     // TODO: - ARWorldMap 저장을 위한 현재 ARSpaceModel 보관
     var currentSpace: ARSpaceModel?
     
+    // 충돌 알림용
+    var showOverlapAlert: Bool = false
+    
     // 드래그가 끝났을 때의 로직 처리
-    func handleDragEnded(at location: CGPoint) -> Bool {
-        if let transform = ARManager.shared.getTransform(at: location) {
-            pendingTransform = transform
-            ARManager.shared.pauseSession()
-            showConfirmAlert = true
-//          isPostItReadyForPlacement = false
-            return true
-        } else {
-            print("실패: 평면을 찾지 못함")
-            return false
+        func handleDragEnded(at location: CGPoint) -> Bool {
+            // 손을 뗀 자리에 이미 다른 물체가 놓여있다면?
+            if ARManager.shared.isSpaceOccupied(at: location) {
+                print("실패: 겹침 문제 발생")
+                
+                // 에러용 진동
+                let failureGenerator = UINotificationFeedbackGenerator()
+                failureGenerator.notificationOccurred(.error)
+                
+                showOverlapAlert = true
+                
+                return false
+            }
+            
+            // 자리가 비었다면 원래대로
+            if let transform = ARManager.shared.getTransform(at: location) {
+                pendingTransform = transform
+                ARManager.shared.pauseSession()
+                showConfirmAlert = true
+                return true
+            } else {
+                print("실패: 평면을 찾지 못함")
+                return false
+            }
         }
-    }
     
     // 알림창에서 '확인'을 눌렀을 때의 로직
     //동기 함수.
@@ -91,12 +107,12 @@ class ARSceneViewModel {
                             ARManager.shared.resumeSession()
                             didResumeSessionForWorldMap = true
                             
-                            Task { @MainActor in
-                                // ARAnchor가 ARSession에 반영될 시간을 짧게 준 뒤 ARWorldMap을 비동기로 저장
-                                try? await Task.sleep(nanoseconds: 500_000_000)
-                                print("[ARWorldMap] 저장 요청 시작 spaceID: \(currentSpace.id)")
-                                DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
-                            }
+                            Task.detached(priority: .background) {
+                                                    // 백그라운드에서 안전하게 맵 데이터 직렬화 및 파일 저장 수행
+                                                    print("[ARWorldMap] 백그라운드 저장 시작")
+                                                    DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
+                                                    print("[ARWorldMap] 백그라운드 저장 완료")
+                                                }
                         }
                     }
                 }
@@ -152,7 +168,15 @@ class ARSceneViewModel {
         }
         pendingPostItModel = nil
         pendingPolaroidModel = nil
-
+    }
+    
+    // 배치 시 뒤로가기 버튼
+    func discardPlacement() {
+        isPostItReadyForPlacement = false
+        isPolaroidReadyForPlacement = false
+        
+        pendingPostItModel = nil
+        pendingPolaroidModel = nil
     }
     
     // 알림창에서 '취소'를 눌렀을 때의 로직
