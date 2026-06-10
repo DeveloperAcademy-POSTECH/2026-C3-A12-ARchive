@@ -37,6 +37,9 @@ enum AREntityFactory {
             let mesh = MeshResource.generatePlane(width: 0.1, depth: 0.1)
             let entity = ModelEntity(mesh: mesh, materials: [material])
             
+            // 충돌 형체 자동 생성
+            entity.generateCollisionShapes(recursive: true)
+            
             return entity
         } catch {
             print("포스트잇 텍스처 생성 실패: \(error)")
@@ -66,6 +69,9 @@ enum AREntityFactory {
             // 10cm x 13.3cm 크기의 평면 생성 (3:4 비율 유지)
             let mesh = MeshResource.generatePlane(width: 0.1, depth: 0.1333)
             let entity = ModelEntity(mesh: mesh, materials: [material])
+            
+            // 충돌 형체 자동 생성
+            entity.generateCollisionShapes(recursive: true)
             
             return entity
         } catch {

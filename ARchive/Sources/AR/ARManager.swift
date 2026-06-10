@@ -132,4 +132,17 @@ class ARManager {
         arView.session.run(configuration, options: runOptions)
         print("[ARSession] 테스트용 새 공간 세션 시작")
     }
+    
+    // (충돌) 근처 물체 좌표 확인
+    func isSpaceOccupied(at screenPoint: CGPoint) -> Bool {
+        guard let arView = arView else { return false }
+        
+        // 유저가 손을 뗀 2D 화면 좌표 아래에 이미 어떤 3D 물체가 존재하는지 확인
+        if let hitEntity = arView.entity(at: screenPoint) {
+            print("터치한 위치에 이미 물체 감지")
+            return true
+        }
+        
+        return false // 빈 공간
+    }
 }

@@ -171,6 +171,12 @@ struct ARSceneView: View {
                     viewModel.selectedDestination = .polaroid
                 }
             }
+            // 충돌용 알림
+            .alert("배치 실패", isPresented: $viewModel.showOverlapAlert) {
+                Button("확인", role: .cancel) { }
+            } message: {
+                Text("해당 위치에는 이미 다른 기록이 존재하여 붙일 수 없습니다. 다른 위치에 다시 시도해 주세요.")
+            }
             
             .alert("선택된 위치에 부착하시겠습니까?", isPresented: $viewModel.showConfirmAlert) {
                 Button("취소", role: .cancel) {
