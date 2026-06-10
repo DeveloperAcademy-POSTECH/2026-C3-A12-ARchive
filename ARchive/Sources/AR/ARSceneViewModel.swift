@@ -45,19 +45,35 @@ class ARSceneViewModel {
     // TODO: - ARWorldMap 저장을 위한 현재 ARSpaceModel 보관
     var currentSpace: ARSpaceModel?
     
+    // 충돌 알림용
+    var showOverlapAlert: Bool = false
+    
     // 드래그가 끝났을 때의 로직 처리
-    func handleDragEnded(at location: CGPoint) -> Bool {
-        if let transform = ARManager.shared.getTransform(at: location) {
-            pendingTransform = transform
-            ARManager.shared.pauseSession()
-            showConfirmAlert = true
-//            isPostItReadyForPlacement = false
-            return true
-        } else {
-            print("실패: 평면을 찾지 못함")
-            return false
+        func handleDragEnded(at location: CGPoint) -> Bool {
+            // 손을 뗀 자리에 이미 다른 물체가 놓여있다면?
+            if ARManager.shared.isSpaceOccupied(at: location) {
+                print("실패: 겹침 문제 발생")
+                
+                // 에러용 진동
+                let failureGenerator = UINotificationFeedbackGenerator()
+                failureGenerator.notificationOccurred(.error)
+                
+                showOverlapAlert = true
+                
+                return false
+            }
+            
+            // 자리가 비었다면 원래대로
+            if let transform = ARManager.shared.getTransform(at: location) {
+                pendingTransform = transform
+                ARManager.shared.pauseSession()
+                showConfirmAlert = true
+                return true
+            } else {
+                print("실패: 평면을 찾지 못함")
+                return false
+            }
         }
-    }
     
     // 알림창에서 '확인'을 눌렀을 때의 로직
     func confirmPlacement() {
