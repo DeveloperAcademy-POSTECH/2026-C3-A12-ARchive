@@ -21,13 +21,11 @@ class PostItCreateViewModel: ObservableObject {
     var currentPostItModel: PostItModel {
         PostItModel(
                 text: contentText,
-                authorName: "제나",
-                dateString: "26.06.02(화)",
                 colorName: selectedColor.rawValue
             )
         }
     
-    func savePostIt(locationData: Data, authorID: String, spaceID: UUID) {
+    func savePostIt(anchorID: UUID, authorID: String, spaceID: UUID) {
         isConfirmed = true
         
         let finalUiModel = currentPostItModel
@@ -37,7 +35,7 @@ class PostItCreateViewModel: ObservableObject {
             id: UUID(),
             nickName: finalUiModel.authorName,
             content: .postIt(text: finalUiModel.text, colorHex: finalUiModel.colorName),
-            locationData: locationData,
+            anchorID: anchorID,
             createdAt: Date(),
             updatedAt: Date(),
             authorID: authorID,

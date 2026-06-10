@@ -17,15 +17,15 @@ struct PhotoSelectionTrigger: View {
             
             .alert("사진 가져오기", isPresented: $isPresented) {
                 Button("사진 찍기") { showCamera = true }
-                Button("사진 보관함") { showGallery = true } // 갤러리 스위치 ON
+                Button("사진 보관함") { showGallery = true }
                 Button("취소", role: .cancel) {}
             } message: {
                 Text("폴라로이드에 넣을 사진을 선택해주세요.")
             }
             
-            // TODO: 2. 카메라 시트 -> 이건 모달말고 화면 꽉 채우는 창으로 수정 하기
-            .sheet(isPresented: $showCamera) {
+            .fullScreenCover(isPresented: $showCamera) {
                 ImagePicker(image: $selectedImage, isShown: $showCamera, sourceType: .camera)
+                    .ignoresSafeArea() // 노치 영역까지 채우게
             }
             
             // PhotosPicker 사용
