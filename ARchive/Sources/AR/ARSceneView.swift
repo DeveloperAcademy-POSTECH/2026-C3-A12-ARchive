@@ -62,10 +62,10 @@ struct ARSceneView: View {
                         }
                         .padding(.trailing, 4)
                         
-                        CircleButton(systemName: "line.3.horizontal.decrease") {
-                            // TODO: 필터링 로직
-                        }
-                        .padding(.trailing, 4)
+//                        CircleButton(systemName: "line.3.horizontal.decrease") {
+//                            // TODO: 필터링 로직
+//                        }
+//                        .padding(.trailing, 4)
                         
                         CircleButton(systemName: viewModel.isMenuExpanded ? "xmark" : "plus") {
                             viewModel.toggleMenu()
