@@ -118,7 +118,7 @@ struct LibraryView: View {
                                         
                                         // TODO: Library 애니메이션 유지를 위해 같은 컨테이너 구조 사용
                                         ZStack(alignment: .topLeading) {
-                                            RoundedRectangle(cornerRadius: isCenter ? 18 : 6)
+                                            RoundedRectangle(cornerRadius: isCenter ? 12 : 3)
                                                 .fill(isCenter ? makeRecordBackgroundColor(postItModel: postItModel, polaroidModel: polaroidModel) : Color.gray)
                                             
                                             if isCenter, isPhotoTab {
@@ -129,7 +129,7 @@ struct LibraryView: View {
                                                         .scaledToFill()
                                                         // TODO: Polaroid 사진도 PostIt과 같은 정사각형 크기로 표시
                                                         .frame(width: contentActiveWidth, height: contentActiveHeight)
-                                                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                                                        .clipShape(RoundedRectangle(cornerRadius: 12))
                                                 } else {
                                                     // TODO: Polaroid 이미지 복원 실패 시 사진 영역 placeholder 표시
                                                     Image(systemName: "photo")
@@ -143,7 +143,7 @@ struct LibraryView: View {
                                                     .font(Font.SFProText.semibold.font(size: 20))
                                                     .foregroundStyle(makePostItTextColor(from: postItModel.colorName))
                                                     .minimumScaleFactor(0.5)
-                                                    .lineLimit(4)
+                                                    .lineLimit(3)
                                                     .padding(12)
                                                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                                             }
@@ -186,7 +186,7 @@ struct LibraryView: View {
                             x: !isPhotoTab ? 0 : 0,
                             y: !isPhotoTab ? 330 : 0
                         )
-                        .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.5),value: isPhotoTab)
+                        .animation(.spring(response: 0.8,dampingFraction:0.9 ,blendDuration:0.8),value: isPhotoTab)
                         
                         VStack{
                             Text(makeCurrentContentTitle(from: currentRecords[currentContentIndex]))
