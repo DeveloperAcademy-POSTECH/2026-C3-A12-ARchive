@@ -105,7 +105,7 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
     func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {            
             // 📸 1. 사진 데이터 처리
             if data.starts(with: "IMAGE:".utf8) {
-                let payloadData = data.dropFirst(6)
+                let payloadData = Data(data.dropFirst(6))
                 if let payload = try? JSONDecoder().decode(ImagePayload.self, from: payloadData),
                    let image = UIImage(data: payload.imageData) {
                     DispatchQueue.main.async {

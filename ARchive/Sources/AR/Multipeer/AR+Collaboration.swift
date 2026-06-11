@@ -56,7 +56,8 @@ extension ARManager {
         renderedAnchorIDs.insert(anchor.identifier)
         let parts = name.components(separatedBy: "|")
         if parts.count >= 4 {
-            let model = PostItModel(text: parts[1], authorName: parts[2], dateString: "", colorName: parts[3])
+            let dateContent = parts.count >= 5 && !parts[4].isEmpty ? parts[4] : nil
+            let model = PostItModel(text: parts[1], authorName: parts[2], dateString: dateContent, colorName: parts[3])
             if let entity = AREntityFactory.createPostItEntity(from: model) {
                 entity.position = [0, 0.005, 0]
                 let anchorEntity = AnchorEntity(anchor: anchor)
