@@ -32,14 +32,29 @@ struct LibraryView: View {
     @State private var postItRecords: [ARRecordModel] = []
     // TODO: - Library 사진 탭에 표시할 SwiftData Polaroid 기록
     @State private var polaroidRecords: [ARRecordModel] = []
+    // TODO: - Preview 예시 데이터가 실제 SwiftData 조회로 덮이지 않도록 구분
+    private let usesPreviewRecords: Bool
     
-        let contentActiveWidth: CGFloat = 140   // 중앙 큰 네모 너비
-        let contentActiveHeight: CGFloat = 140  // 중앙 큰 네모 높이
+        let contentActiveWidth: CGFloat = 150   // 중앙 큰 네모 너비
+        let contentActiveHeight: CGFloat = 150  // 중앙 큰 네모 높이
     
-        let h_InactiveWidth: CGFloat = 8  // 주변 작은 네모 너비 (서 있는 작대기)
+        let h_InactiveWidth: CGFloat = 3  // 주변 작은 네모 너비 (서 있는 작대기)
         let h_InactiveHeight: CGFloat = 60 // 주변 작은 네모 높이
-        let v_InactiveWidth: CGFloat = 60  // 주변 작은 네모 너비 (누운 작대기)
-        let v_InactiveHeight: CGFloat = 8 // 주변 작은 네모 높이
+        let v_InactiveWidth: CGFloat = 80  // 주변 작은 네모 너비 (누운 작대기)
+        let v_InactiveHeight: CGFloat = 3 // 주변 작은 네모 높이
+    
+    init() {
+        // TODO: - 실제 앱에서는 SwiftData에서 기록을 조회하기 위해 Preview 모드를 끔
+        self.usesPreviewRecords = false
+    }
+    
+    init(previewPostItRecords: [ARRecordModel], previewPolaroidRecords: [ARRecordModel]) {
+        // TODO: - Preview에서 Library 애니메이션 확인용 예시 데이터를 바로 주입
+        self.usesPreviewRecords = true
+        _postItRecords = State(initialValue: previewPostItRecords)
+        _polaroidRecords = State(initialValue: previewPolaroidRecords)
+        _centerIndex = State(initialValue: previewPostItRecords.isEmpty ? nil : 0)
+    }
     
     
     var body: some View {
@@ -115,37 +130,44 @@ struct LibraryView: View {
                                         let record = currentRecords[index]
                                         let postItModel = makePostItModel(from: record)
                                         let polaroidModel = makePolaroidModel(from: record)
+                                        let inactiveBarOpacity = makeInactiveBarOpacity(index: index)
                                         
                                         // TODO: Library 애니메이션 유지를 위해 같은 컨테이너 구조 사용
                                         ZStack(alignment: .topLeading) {
-                                            RoundedRectangle(cornerRadius: isCenter ? 12 : 3)
-                                                .fill(isCenter ? makeRecordBackgroundColor(postItModel: postItModel, polaroidModel: polaroidModel) : Color.gray)
-                                            
-                                            if isCenter, isPhotoTab {
+                                            if isPhotoTab {
                                                 if let image = polaroidModel?.image {
-                                                    // TODO: 선택된 Polaroid에는 저장된 사진 표시
                                                     Image(uiImage: image)
                                                         .resizable()
                                                         .scaledToFill()
-                                                        // TODO: Polaroid 사진도 PostIt과 같은 정사각형 크기로 표시
-                                                        .frame(width: contentActiveWidth, height: contentActiveHeight)
-                                                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                                                } else {
-                                                    // TODO: Polaroid 이미지 복원 실패 시 사진 영역 placeholder 표시
+                                                        .saturation(isCenter ? 1 : 0)
+                                                        .contrast(isCenter ? 1 : 0.2)
+                                                        .brightness(isCenter ? 0 : -0.12)
+                                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                                        .overlay {
+                                                            Color.gray
+                                                                .opacity(isCenter ? 0 : 0.88)
+                                                        }
+                                                        .opacity(isCenter ? 1 : inactiveBarOpacity)
+                                                        .clipShape(RoundedRectangle(cornerRadius: isCenter ? 12 : 6))
+                                                } else if isCenter {
                                                     Image(systemName: "photo")
                                                         .font(.system(size: 36))
                                                         .foregroundStyle(.gray)
-                                                        .frame(width: contentActiveWidth, height: contentActiveHeight)
+                                                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                                                } else {
+                                                    RoundedRectangle(cornerRadius: 6)
+                                                        .fill(Color.gray)
+                                                        // TODO: 원근감 적용
+                                                        .opacity(inactiveBarOpacity)
                                                 }
-                                            } else if isCenter {
-                                                // TODO: 선택된 PostIt에만 저장된 본문 표시
-                                                Text(postItModel.text.isEmpty ? " " : postItModel.text)
-                                                    .font(Font.SFProText.semibold.font(size: 20))
-                                                    .foregroundStyle(makePostItTextColor(from: postItModel.colorName))
-                                                    .minimumScaleFactor(0.5)
-                                                    .lineLimit(3)
-                                                    .padding(12)
-                                                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                                            } else {
+                                                RoundedRectangle(cornerRadius: isCenter ? 12 : 6)
+                                                    .fill(isCenter ? makeRecordBackgroundColor(postItModel: postItModel, polaroidModel: polaroidModel) : Color.gray)
+                                                    // TODO: - 선택되지 않은 PostIt 막대도 중앙에서 멀어질수록 연하게 표시
+                                                    .opacity(isCenter ? 1 : inactiveBarOpacity)
+                                            }
+                                            
+                                            if !isPhotoTab, isCenter {
                                             }
                                         }
                                         //.matchedGeometryEffect(id: "postit", in: animation)
@@ -157,6 +179,7 @@ struct LibraryView: View {
                                             ?(isCenter ? contentActiveHeight: v_InactiveHeight)
                                             :(isCenter ? contentActiveHeight: h_InactiveHeight)
                                         )
+                                        .clipShape(RoundedRectangle(cornerRadius: isCenter ? 12 : 6))
                                     
                                         .onTapGesture {
                                             // TODO: Polaroid 수정 화면 연결
@@ -183,23 +206,30 @@ struct LibraryView: View {
                             .sensoryFeedback(.selection,trigger: centerIndex)
                         }
                         .offset(
-                            x: !isPhotoTab ? 0 : 0,
+                            x: !isPhotoTab ? 0 : 45,
                             y: !isPhotoTab ? 330 : 0
                         )
                         .animation(.spring(response: 0.8,dampingFraction:0.9 ,blendDuration:0.8),value: isPhotoTab)
                         
-                        VStack{
+                        VStack(alignment: isPhotoTab ? .trailing : .center){
                             Text(makeCurrentContentTitle(from: currentRecords[currentContentIndex]))
                                 .font(.largeTitle)
                                 .foregroundStyle(.white)
-                                .padding(10)
+                                .multilineTextAlignment(isPhotoTab ? .trailing : .center)
+                                .padding(.bottom,10)
                             Text(currentRecords[currentContentIndex].createdAt.formatted(date: .numeric, time: .omitted))
                                 .font(.headline)
-                                .foregroundStyle(.white)
-                        }.offset(
-                            x: !isPhotoTab ? 0 : -60,
-                            y: !isPhotoTab ? 150 : +200
-                        ).animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
+                                .foregroundStyle(.gray)
+                                // TODO: - Polaroid 프리뷰에서는 날짜 텍스트를 오른쪽 정렬로 표시
+                                .multilineTextAlignment(isPhotoTab ? .trailing : .center)
+                        }
+                        .frame(maxWidth: .infinity, alignment: isPhotoTab ? .trailing : .center)
+                        .offset(
+                            // TODO: - 사진 탭 제목/날짜를 선택된 Polaroid 왼쪽 중단에 배치
+                            x: !isPhotoTab ? 0 : -120,
+                            y: !isPhotoTab ? 150 : 225
+                        )
+                        .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                     }
                 }
                 
@@ -215,6 +245,8 @@ struct LibraryView: View {
             }
         }
         .onAppear {
+            // TODO: - Preview 예시 데이터 사용 시 실제 SwiftData 조회를 건너뜀
+            guard !usesPreviewRecords else { return }
             // library 진입하자 마자 PostIt 기록 조회
             loadSavedPostIts()
         }
@@ -334,12 +366,86 @@ struct LibraryView: View {
     // TODO: - 선택된 Library 기록의 배경색을 PostIt/Polaroid 타입에 맞게 표시
     private func makeRecordBackgroundColor(postItModel: PostItModel, polaroidModel: PolaroidModel?) -> Color {
         if isPhotoTab {
-            return Color(red: 0.98, green: 0.98, blue: 0.98)
+            // TODO: - Polaroid 스크롤 시 사진 뒤의 흰 배경이 함께 움직이지 않도록 투명 처리
+            return .clear
         }
         return makePostItColor(from: postItModel.colorName)
+    }
+    
+    // TODO: - Library 막대 원근감을 위해 선택 index와의 거리에 따라 투명도 계산
+    private func makeInactiveBarOpacity(index: Int) -> Double {
+        guard let centerIndex else { return 0.35 }
+        
+        let distance = abs(index - centerIndex)
+        switch distance {
+        case 0:
+            return 1
+        case 1:
+            return 0.75
+        case 2:
+            return 0.55
+        case 3:
+            return 0.38
+        default:
+            return 0.22
+        }
     }
 }
 
 #Preview {
-    LibraryView()
+    // TODO: - Library 애니메이션 확인용 PostIt/Polaroid 예시 데이터
+    let postItRecords = (0..<10).map { index in
+        ARRecordModel(
+            nickName: "euno",
+            content: .postIt(
+                text: "프리뷰 포스트잇 \(index + 1)",
+                colorHex: PostItColor.allCases[index % PostItColor.allCases.count].rawValue
+            ),
+            anchorID: UUID(),
+            authorID: "preview-user",
+            spaceID: UUID()
+        )
+    }
+    
+    // TODO: - Library 사진 탭 애니메이션 확인용 Polaroid 예시 데이터
+    let polaroidRecords = (0..<10).map { index in
+        ARRecordModel(
+            nickName: "euno",
+            content: .polaroid(
+                text: "프리뷰 폴라로이드 \(index + 1)",
+                imageData: makeLibraryPreviewImage(index: index)
+            ),
+            anchorID: UUID(),
+            authorID: "preview-user",
+            spaceID: UUID()
+        )
+    }
+    
+    LibraryView(previewPostItRecords: postItRecords, previewPolaroidRecords: polaroidRecords)
+}
+
+// TODO: - Preview Polaroid 예시 이미지 생성을 위한 임시 이미지 데이터
+private func makeLibraryPreviewImage(index: Int) -> Data {
+    let colors: [UIColor] = [
+        .systemPink,
+        .systemOrange,
+        .systemYellow,
+        .systemGreen,
+        .systemMint,
+        .systemCyan,
+        .systemBlue,
+        .systemPurple,
+        .systemIndigo,
+        .systemBrown
+    ]
+    let renderer = UIGraphicsImageRenderer(size: CGSize(width: 240, height: 240))
+    let image = renderer.image { context in
+        colors[index % colors.count].setFill()
+        context.fill(CGRect(x: 0, y: 0, width: 240, height: 240))
+        
+        UIColor.white.withAlphaComponent(0.35).setFill()
+        context.cgContext.fillEllipse(in: CGRect(x: 48, y: 44, width: 144, height: 144))
+    }
+    
+    return image.pngData() ?? Data()
 }
