@@ -16,9 +16,6 @@ struct LibraryView: View {
     //애니메이션
     @State private var isPhotoTab = false //false:postIt, true:photo
     @State private var toEditView = false
-    //@State private var scrollID: Int? = 0
-    //@State private var selectedIndex: Int? = 0
-    //var currentIndex: Int {scrollID ?? 0}
     // TODO: - 현재 선택된 Library 탭에 맞는 SwiftData 기록 목록 사용
     var currentRecords: [ARRecordModel] { isPhotoTab ? polaroidRecords : postItRecords }
     var currentContentIndex: Int { min(centerIndex ?? 0, max(currentRecords.count - 1, 0)) }
@@ -26,9 +23,6 @@ struct LibraryView: View {
     
     //for GeomeryEffect
     @Namespace private var animation
-    //for keyboard
-    //@FocusState private var isInputActive: Bool
-    //원본 데이터는 ARRecordModel
     @State private var postItRecords: [ARRecordModel] = []
     // TODO: - Library 사진 탭에 표시할 SwiftData Polaroid 기록
     @State private var polaroidRecords: [ARRecordModel] = []
@@ -180,10 +174,8 @@ struct LibraryView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: isCenter ? 12 : 6))
                                     
                                         .onTapGesture {
-                                            // TODO: Polaroid 수정 화면 연결
-                                            if !isPhotoTab {
-                                                toEditView = true //editview로 이동
-                                            }
+                                        
+                                                toEditView = true //editview
                                         }
                                         .animation(.spring(response: 0.9,dampingFraction: 0.8,blendDuration:0.5),value:isCenter)
                                         .id(index)
@@ -229,22 +221,19 @@ struct LibraryView: View {
                         .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                     }
                 }
-                
                 //MARK: 1.5 하단 네비게이션 탭바 자리
                 Spacer()
                     .frame(height: 70)
             } //vstack end
             .padding(.horizontal,16)
             
-            //포스트잇 수정
-            if toEditView && !isPhotoTab && !postItRecords.isEmpty {
-                EditView(toEditView: $toEditView, record: postItRecords[currentContentIndex], animation: animation)
+            //포스트잇,폴라로이드 수정
+            if toEditView && !currentRecords.isEmpty {
+                EditView(toEditView: $toEditView, record: currentRecords[currentContentIndex], animation: animation)
             }
         }
         .onAppear {
-            // TODO: - Preview 예시 데이터 사용 시 실제 SwiftData 조회를 건너뜀
             guard !usesPreviewRecords else { return }
-            // library 진입하자 마자 PostIt 기록 조회
             loadSavedPostIts()
         }
     }
