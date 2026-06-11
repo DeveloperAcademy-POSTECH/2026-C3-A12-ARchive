@@ -99,6 +99,8 @@ struct PostItCreateView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.blackBg.ignoresSafeArea())
             .onAppear {
                 isFocused = true
             }

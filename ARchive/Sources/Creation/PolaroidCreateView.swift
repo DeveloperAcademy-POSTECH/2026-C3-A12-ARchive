@@ -31,14 +31,50 @@ struct PolaroidCreateView: View {
                     .frame(width: 300, height: 420, alignment: .center)
                     
                     VStack {
-                        Rectangle()
-                            .foregroundStyle(.clear)
-                            .frame(width: 260, height: 260)
-                            .contentShape(Rectangle())
-                            .onTapGesture {
-                                viewModel.showInternalAlert = true
+//                        Rectangle()
+//                            .foregroundStyle(.clear)
+//                            .frame(width: 260, height: 260)
+//                            .contentShape(Rectangle())
+//                            .onTapGesture {
+//                                viewModel.showInternalAlert = true
+//                            }
+//                            .padding(.top, 45)
+                        ZStack {
+                            // 1. 사진이 아직 없을 때 (가이드 상태)
+                            if viewModel.polaroidImage == UIImage() {
+                                RoundedRectangle(cornerRadius: 12)
+                                    .foregroundStyle(Color(red: 0.92, green: 0.91, blue: 0.91))
+                                
+                                // 점선 테두리 얹기
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(
+                                        Color(red: 0.6, green: 0.6, blue: 0.6), // 테두리 색상
+                                        style: StrokeStyle(
+                                            lineWidth: 2,       // 선의 두께
+                                            dash: [8, 4]        // [점선의 길이, 공백의 길이]
+                                        )
+                                    )
+                                
+                                VStack {
+                                    Image(systemName: "camera.fill")
+                                        .font(.system(size: 48))
+                                        .foregroundStyle(Color(red: 0.6, green: 0.6, blue: 0.6))
+                                    Text("사진 추가하기")
+                                        .font(Font.custom("SFProText-semibold", size: 18))
+                                        .foregroundStyle(Color(red: 0.6, green: 0.6, blue: 0.6))
+                                }
+                            } else {
+                                // 2. 사진이 선택되었을 때
+                                RoundedRectangle(cornerRadius: 12)
+                                    .foregroundStyle(.clear)
                             }
-                            .padding(.top, 45)
+                        }
+                        .frame(width: 260, height: 260)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            viewModel.showInternalAlert = true
+                        }
+                        .padding(.top, 50)
                         
                         Spacer()
                         
@@ -91,6 +127,8 @@ struct PolaroidCreateView: View {
                     .disabled(viewModel.isButtonDisabled)
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.blackBg.ignoresSafeArea())
             .onAppear {
                 if viewModel.polaroidImage == UIImage() {
                     viewModel.polaroidImage = initialImage

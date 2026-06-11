@@ -77,9 +77,9 @@ struct ARSceneView: View {
                         .transition(.move(edge: .top).combined(with: .opacity))
                         
                         CircleButton(systemName: "photo") {
-//                            viewModel.selectedDestination = .polaroid
+                            viewModel.selectedDestination = .polaroid
                             viewModel.isMenuExpanded = false
-                            viewModel.showPhotoAlert = true
+//                            viewModel.showPhotoAlert = true
                         }
                         .padding(.trailing)
                         .transition(.move(edge: .top).combined(with: .opacity))
