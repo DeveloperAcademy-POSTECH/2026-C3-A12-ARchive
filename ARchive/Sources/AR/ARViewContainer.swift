@@ -127,6 +127,21 @@ struct ARViewContainer: UIViewRepresentable {
                 self.restorePostItsFromSavedTransforms()
             }
         }
+        
+        // 도형 터치시 다시 메모로 돌아가는 핸들탭 <- 카린 추가
+        @objc func handleTap(_ sender: UITapGestureRecognizer) {
+            guard let arView = sender.view as? ARView else { return }
+            let point = sender.location(in: arView)
+
+            if let hit = arView.entity(at: point) {
+                if ARManager.shared.ungroupIfTapped(hit) {
+                    print("🔵 그룹 풀림")
+                    return
+                }
+            }
+            print("🔵 탭했지만 그룹 아님")
+        }
+        
     }
     
     func makeCoordinator() -> Coordinator {
@@ -149,6 +164,13 @@ struct ARViewContainer: UIViewRepresentable {
         setupCoachingOverlay(for: arView, context: context)
         
 //        arView.environment.sceneUnderstanding.options.insert(.occlusion)
+        
+        // 도형 탭으로 그룹 풀기 <- 카린 추가
+        let tap = UITapGestureRecognizer(target: context.coordinator,
+                                         action: #selector(Coordinator.handleTap(_:)))
+        arView.addGestureRecognizer(tap)
+        
+        
         
         return arView
     }
