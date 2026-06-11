@@ -2,6 +2,15 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<!-- TODO: - ARSession 카메라 접근을 위한 권한 문구 추가 -->
+	<key>NSCameraUsageDescription</key>
+	<string>AR 공간에 기록을 배치하기 위해 카메라 접근이 필요합니다.</string>
+	<!-- TODO: - Polaroid 이미지 선택을 위한 사진 보관함 권한 문구 추가 -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>폴라로이드 기록에 사용할 사진을 선택하기 위해 사진 보관함 접근이 필요합니다.</string>
+	<!-- TODO: - MultipeerConnectivity 로컬 네트워크 연결을 위한 권한 문구 추가 -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>주변 기기와 AR 공간 기록을 공유하기 위해 로컬 네트워크 접근이 필요합니다.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_ar-collab._tcp</string>

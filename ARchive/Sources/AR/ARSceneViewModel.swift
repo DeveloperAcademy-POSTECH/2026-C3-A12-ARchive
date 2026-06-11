@@ -37,6 +37,8 @@ class ARSceneViewModel {
     
     var restoredPostItRecords: [ARRecordModel] = []
     var isARSpaceReady: Bool = false
+    // TODO: - ARWorldMap 저장 재시도를 ViewModel에서 관리하기 위한 기본 횟수
+    private let worldMapSaveRetryCount: Int = 10
     
     //temporary
     var nickName: String = "euno"
@@ -103,9 +105,9 @@ class ARSceneViewModel {
                             content: .postIt(text: postItData.text,colorHex: postItData.colorName),
                             anchorID: anchorID,
                             authorID: authorID,
-                            spaceID: spaceID,
-                            // ARWorldMap relocalization이 늦거나 실패해도 PostIt을 다시 보여주기 위한 transform 저장
-                            transformData: DataManager.shared.encodeTransform(transform)
+                            spaceID: spaceID
+//                            // TODO: - anchor 기반 복원을 우선하기 때문에 transform fallback 저장은 현재 사용하지 않아 주석처리
+//                            transformData: DataManager.shared.encodeTransform(transform)
                         )
                         DataManager.shared.saveARRecord(record, context: modelContext)
                         
@@ -116,18 +118,13 @@ class ARSceneViewModel {
                             ARManager.shared.resumeSession()
                             didResumeSessionForWorldMap = true
                             
-                            Task.detached(priority: .background) {
-                                                    // 백그라운드에서 안전하게 맵 데이터 직렬화 및 파일 저장 수행
-                                                    print("[ARWorldMap] 백그라운드 저장 시작")
-                                                    DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
-                                                    print("[ARWorldMap] 백그라운드 저장 완료")
-                                                }
+                            // TODO: - ARWorldMap 저장 재시도는 ViewModel에서 관리
+                            scheduleWorldMapSave(from: session, to: currentSpace, context: modelContext)
                         }
                     }
                 }
                 //polaroid
             } else if let polaroidData = pendingPolaroidModel {
-//                ARManager.shared.placePolaroid(at: transform, model: polaroidData) // TODO: 아래 placePolaroid 호출과 중복 배치되어 필요 없어서 주석처리
                 let anchorID = ARManager.shared.placePolaroid(at: transform, model: polaroidData)
                 if let anchorID {
                     
@@ -145,9 +142,9 @@ class ARSceneViewModel {
                                 content: .polaroid(text: polaroidData.text, imageData: imageData),
                                 anchorID: anchorID,
                                 authorID: authorID,
-                                spaceID: spaceID,
-                                // ARWorldMap relocalization이 늦거나 실패해도 Polaroid를 다시 보여주기 위한 transform 저장
-                                transformData: DataManager.shared.encodeTransform(transform)
+                                spaceID: spaceID
+//                                // TODO: - anchor 기반 복원을 우선하기 때문에 transform fallback 저장은 현재 사용하지 않아 주석처리
+//                                transformData: DataManager.shared.encodeTransform(transform)
                             )
                             DataManager.shared.saveARRecord(record, context: modelContext)
                             
@@ -158,12 +155,8 @@ class ARSceneViewModel {
                                 ARManager.shared.resumeSession()
                                 didResumeSessionForWorldMap = true
                                 
-                                Task { @MainActor in
-                                    // ARAnchor가 ARSession에 반영될 시간을 짧게 준 뒤 ARWorldMap을 비동기로 저장
-                                    try? await Task.sleep(nanoseconds: 500_000_000)
-                                    print("[ARWorldMap] 저장 요청 시작 spaceID: \(currentSpace.id)")
-                                    DataManager.shared.saveCurrentWorldMap(from: session, to: currentSpace, context: modelContext)
-                                }
+                                // TODO: - ARWorldMap 저장 재시도
+                                scheduleWorldMapSave(from: session, to: currentSpace, context: modelContext)
                             }
                         } else {
                             print("[Polaroid] 저장 실패: imageData 변환 실패")
@@ -180,6 +173,33 @@ class ARSceneViewModel {
         }
         pendingPostItModel = nil
         pendingPolaroidModel = nil
+    }
+    
+    // TODO: - ARWorldMap 저장 첫 요청을 지연 실행
+    private func scheduleWorldMapSave(from session: ARSession, to space: ARSpaceModel, context: ModelContext) {
+        // ARAnchor가 ARSession과 ARWorldMap에 반영될 시간을 확보하기 위해 저장 요청을 조금 늦춤
+        Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { [weak self] _ in
+            self?.saveWorldMapWithRetry(from: session, to: space, context: context, retryCount: self?.worldMapSaveRetryCount ?? 0)
+        }
+    }
+    
+    // TODO: - ARWorldMap 저장 실패 시 ViewModel에서 재시도 관리
+    private func saveWorldMapWithRetry(from session: ARSession, to space: ARSpaceModel, context: ModelContext, retryCount: Int) {
+        print("[ARWorldMap] 저장 요청 시작 spaceID: \(space.id), retryCount: \(retryCount)")
+        
+        DataManager.shared.saveCurrentWorldMap(from: session, to: space, context: context) { [weak self] isSuccess in
+            guard !isSuccess else { return }
+            
+            guard retryCount > 0 else {
+                print("[ARWorldMap] 저장 최종 실패: 공간 특징점 부족 또는 worldMap 생성 실패")
+                return
+            }
+            
+            // Multipeer delegate 흐름과 충돌을 줄이기 위해 Task.sleep 대신 Timer 재시도 사용
+            Timer.scheduledTimer(withTimeInterval: 2.0, repeats: false) { _ in
+                self?.saveWorldMapWithRetry(from: session, to: space, context: context, retryCount: retryCount - 1)
+            }
+        }
     }
     
     // 배치 시 뒤로가기 버튼
@@ -210,21 +230,27 @@ class ARSceneViewModel {
         }
     }
     
-    // TODO: - SwiftData 저장을 위한 modelContext 및 기본 ARSpaceModel 주입
+    // TODO: - SwiftData 저장을 위한 modelContext 및 UUID 기반 ARSpaceModel 주입
     func setupCurrentSpace() {
         guard let context = modelContext else {
-            print("[에러] ModelContext가 주입되지 않아 공간을 설정할 수 없습니다.")
+            print("[에러] setupCurrenctSpace 에러")
             return
         }
         
         let space: ARSpaceModel
         
-        if let savedSpace = DataManager.shared.fetchDefaultARSpace(context: context) {
+        // TODO: - 앱 재실행 후 마지막으로 사용한 ARSpaceModel을 우선 복원
+        if let lastSpaceID = DataManager.shared.fetchLastActiveSpaceID(),
+           let savedSpace = DataManager.shared.fetchARSpace(id: lastSpaceID, context: context) {
             space = savedSpace
         } else {
-            // 앱 재실행 복원을 위해 매번 UUID를 새로 쓰지 않고 기본 ARSpaceModel을 저장해서 재사용
-            let newSpace = ARSpaceModel(spaceName: "기본 공간")
+            // TODO: - 마지막 사용 공간이 없으면 새 UUID 기반 ARSpaceModel 생성
+            let newSpaceID = UUID()
+            let newSpace = ARSpaceModel(spaceName: newSpaceID.uuidString)
+            newSpace.id = newSpaceID
             DataManager.shared.saveARSpace(newSpace, context: context)
+            // TODO: - 새 UUID 공간을 마지막 사용 공간으로 저장
+            DataManager.shared.saveLastActiveSpaceID(newSpace.id)
             space = newSpace
         }
         
@@ -236,7 +262,8 @@ class ARSceneViewModel {
         nickName = currentNickname
         authorID = currentAuthorID
         spaceID = space.id
-//        modelContext = modelContext
+        // TODO: - 현재 선택된 공간을 마지막 사용 공간으로 저장
+        DataManager.shared.saveLastActiveSpaceID(space.id)
         currentSpace = space
         // 기본 공간과 저장 기록이 준비된 뒤 ARViewContainer를 생성해서 앱 진입 시 세션 2회 실행 방지
         isARSpaceReady = true
@@ -244,24 +271,25 @@ class ARSceneViewModel {
     
     // TODO: - 테스트용 ARWorldMap 초기화 버튼 액션
     func resetCurrentWorldMapForTest() {
-        guard let currentSpace else {
-            print("[ARWorldMap] 초기화 실패: currentSpace 없음")
+        guard let modelContext else{
             return
         }
-        
-        guard let context = modelContext else {
-            print("[ARWorldMap] 초기화 실패: ModelContext 없음")
-            return
-        }
-        
-        // 저장된 ARWorldMap을 비워 다른 장소에서도 새롭게 스캔할 수 있게 준비
-        DataManager.shared.clearWorldMap(for: currentSpace, context: context)
-        currentSpace.worldData = nil
-        
-        // 기존 저장 기록 fallback 복원이 새 테스트 공간에 뜨지 않도록 화면 복원 목록만 비움
+        //새 장소를 위한 UUID 생성
+        let spaceUUID = UUID()
+        let spaceName = String(describing: spaceUUID)
+        //새 장소 테스트를 위한 새 ARSpaceModel 생성
+        let newSpace = ARSpaceModel(spaceName: spaceName)
+        DataManager.shared.saveARSpace(newSpace, context: modelContext)
+        // TODO: - 새 장소 버튼으로 생성한 공간을 앱 재실행 시 다시 쓰도록 저장
+        DataManager.shared.saveLastActiveSpaceID(newSpace.id)
+        //현재 ARSceneView가 바라보는 공간을 새 공간으로 교체
+        currentSpace = newSpace
+        spaceID = newSpace.id
+        //새 장소에서는 기존 기록을 복원하지 않도록 복원 대상 비우기
         restoredPostItRecords = []
-        
-        // 현재 AR 화면과 tracking을 초기화해서 새 장소 테스트 시작
+        //현재 AR화면과 tracking을 초기화해서 새 장소 테스트 시작.
         ARManager.shared.resetSessionForNewSpaceTest()
+        print("새장소 테스트 시작 spaceID: \(newSpace.id)")
+        
     }
 }

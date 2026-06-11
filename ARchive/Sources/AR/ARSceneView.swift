@@ -22,6 +22,8 @@ struct ARSceneView: View {
                 if viewModel.isARSpaceReady {
                     ARViewContainer(
                         isMeshVisible: viewModel.showMesh,
+                        // TODO: - 현재 ARSpaceModel 변경 시 ARViewContainer가 같은 공간 기준으로 세션을 갱신하도록 spaceID 전달
+                        spaceID: viewModel.spaceID,
                         worldMapData: viewModel.currentSpace?.worldData,
                         postItRecords: viewModel.restoredPostItRecords
                     )

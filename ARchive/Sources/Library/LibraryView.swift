@@ -247,9 +247,9 @@ struct LibraryView: View {
         }
         
         centerIndex = currentRecords.isEmpty ? nil : 0
-        //로그 확인용
-        print("[Library] 저장된 PostIt 로드 완료 count: \(postItRecords.count)")
-        print("[Library] 저장된 Polaroid 로드 완료 count: \(polaroidRecords.count)")
+       /* //로그용
+        print("[Library] 전체 PostIt 로드 완료 count: \(postItRecords.count)")
+        print("[Library] 전체 Polaroid 로드 완료 count: \(polaroidRecords.count)")*/
     }
     
     // TODO: - SwiftData ARRecordModel을 기존 PostItModel로 변환
