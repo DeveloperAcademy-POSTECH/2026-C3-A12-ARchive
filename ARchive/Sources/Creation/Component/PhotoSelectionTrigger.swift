@@ -14,8 +14,12 @@ struct PhotoSelectionTrigger: View {
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
-            
-            .alert("사진 가져오기", isPresented: $isPresented) {
+        
+            .confirmationDialog(
+                "사진 가져오기",
+                isPresented: $isPresented,
+                titleVisibility: .hidden
+            ) {
                 Button("사진 찍기") { showCamera = true }
                 Button("사진 보관함") { showGallery = true }
                 Button("취소", role: .cancel) {}
