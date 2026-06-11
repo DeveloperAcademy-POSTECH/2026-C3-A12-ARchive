@@ -23,7 +23,6 @@ extension ARManager {
             
             if anchor is ARParticipantAnchor {
                 renderedAnchorIDs.insert(anchor.identifier)
-                processParticipantAnchor(anchor)
                 
                 DispatchQueue.main.async {
                     // ARSceneViewModel에 접근하여 공유 준비 완료 알림
@@ -45,13 +44,6 @@ extension ARManager {
     }
     
     // MARK: - 개별 처리 함수 (유지보수성 향상)
-    private func processParticipantAnchor(_ anchor: ARAnchor) {
-        let anchorEntity = AnchorEntity(anchor: anchor)
-        let sphere = ModelEntity(mesh: .generateSphere(radius: 0.03), materials: [SimpleMaterial(color: .green, isMetallic: true)])
-        anchorEntity.addChild(sphere)
-        arView?.scene.addAnchor(anchorEntity)
-    }
-    
     private func processPostItAnchor(_ anchor: ARAnchor, name: String) {
         renderedAnchorIDs.insert(anchor.identifier)
         let parts = name.components(separatedBy: "|")
