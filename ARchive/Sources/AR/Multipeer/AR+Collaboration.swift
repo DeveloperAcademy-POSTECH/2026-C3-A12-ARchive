@@ -6,8 +6,7 @@ extension ARManager {
     
     // MARK: - 📡 네트워크 동기화
     func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
-        guard let encodedData = try? NSKeyedArchiver.archivedData(withRootObject: data, requiringSecureCoding: true) else { return }
-        MultipeerManager.shared.sendData(encodedData, reliably: data.priority == .critical)
+        MultipeerManager.shared.sendCollaborationData(data)
     }
     
     func receiveCollaborationData(_ collaborationData: ARSession.CollaborationData) {
@@ -21,26 +20,24 @@ extension ARManager {
         for anchor in anchors {
             // 중복 및 본인 앵커 필터링
             if anchor.sessionIdentifier == arView.session.identifier || renderedAnchorIDs.contains(anchor.identifier) { continue }
-            guard let name = anchor.name else { continue }
             
-            // 👥 케이스 A: 상대방 위치 감지 시 '공유 준비 완료' 상태로 전환
             if anchor is ARParticipantAnchor {
                 renderedAnchorIDs.insert(anchor.identifier)
                 processParticipantAnchor(anchor)
                 
-                // 💡 [우선순위 2 해결] 공간 동기화 완료 상태 업데이트
                 DispatchQueue.main.async {
                     // ARSceneViewModel에 접근하여 공유 준비 완료 알림
-                    // (ViewModel 인스턴스가 전역 혹은 싱글톤으로 관리되고 있다면 이 방식 사용)
-                    // 만약 ARSceneViewModel이 뷰마다 생성된다면, NotificationCenter를 사용하는 것을 권장합니다.
                     NotificationCenter.default.post(name: NSNotification.Name("ARSpaceSynced"), object: nil)
                 }
             }
-            // 🎁 케이스 B: 포스트잇
-            else if name.hasPrefix("postit|") {
+            
+            guard let name = anchor.name else { continue }
+            
+            // 포스트잇
+            if name.hasPrefix("postit|") {
                 processPostItAnchor(anchor, name: name)
             }
-            // 📸 케이스 C: 폴라로이드
+            // 폴라로이드
             else if name.hasPrefix("polaroid|") {
                 processPolaroidAnchor(anchor, name: name)
             }

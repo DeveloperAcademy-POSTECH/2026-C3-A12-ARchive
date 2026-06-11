@@ -64,10 +64,7 @@ struct ARViewContainer: UIViewRepresentable {
         }
         
         func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
-            Task { @MainActor in
-                // TODO: - ARSession delegate 단일 제약 때문에 Multipeer collaboration data를 ARManager로 전달
-                ARManager.shared.session(session, didOutputCollaborationData: data)
-            }
+            MultipeerManager.shared.sendCollaborationData(data)
         }
         
         // TODO: - SwiftData ARRecordModel을 기존 PostItModel 흐름으로 변환
@@ -173,7 +170,8 @@ struct ARViewContainer: UIViewRepresentable {
             configuration.frameSemantics.insert(.personSegmentation)
         }
         
-        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
+//        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
+        let runOptions: ARSession.RunOptions = [] // 특징점 리셋하지 않고 그대로 저장
         arView.session.run(configuration, options: runOptions)
     }
     
