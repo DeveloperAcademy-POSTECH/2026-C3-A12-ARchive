@@ -1,32 +1,44 @@
 import SwiftUI
 
 struct MultipeerStatusBadge: View {
-    let state: MultipeerConnectionState
-    let detailText: String
+    let status: MultipeerConnectionStatus
+    let peerCount: Int
+
+    private var title: String {
+        switch status {
+        case .connected:
+            return peerCount > 1 ? "\(peerCount)명 연결됨" : status.title
+        case .searching, .unavailable:
+            return status.title
+        }
+    }
 
     var body: some View {
-        HStack(spacing: 7) {
-            Image(systemName: "person.line.dotted.person")
-                .font(.system(size: 14, weight: .semibold))
+        HStack(spacing: 8) {
+            ZStack(alignment: .topTrailing) {
+                Image(systemName: "person.line.dotted.person")
+                    .font(.system(size: 17, weight: .semibold))
+                    .foregroundStyle(.primary)
 
-            Circle()
-                .fill(state.color)
-                .frame(width: 7, height: 7)
-                .shadow(color: state.color.opacity(0.8), radius: state == .connected ? 5 : 0)
+                Circle()
+                    .fill(status.tintColor)
+                    .frame(width: 8, height: 8)
+                    .overlay {
+                        Circle()
+                            .stroke(.white.opacity(0.9), lineWidth: 1)
+                    }
+                    .offset(x: 4, y: -4)
+            }
+            .frame(width: 24, height: 24)
 
-            Text(detailText.isEmpty ? state.title : detailText)
-                .font(.system(size: 12, weight: .semibold))
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(.primary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
-        .foregroundStyle(.white)
-        .padding(.horizontal, 10)
-        .frame(height: 32)
-        .background(.black.opacity(0.45), in: Capsule())
-        .overlay(
-            Capsule()
-                .stroke(.white.opacity(0.18), lineWidth: 1)
-        )
-        .accessibilityLabel("멀티피어 상태 \(state.title)")
+        .padding(.horizontal, 12)
+        .frame(height: 36)
+        .glassEffect(.regular, in: Capsule())
+        .accessibilityLabel("멀티피어 연결 상태 \(title)")
     }
 }

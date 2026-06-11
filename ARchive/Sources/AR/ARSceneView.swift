@@ -15,7 +15,7 @@ struct ARSceneView: View {
     
     @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
-    @State private var multipeerManager = MultipeerManager.shared
+    @State private var multipeerViewModel = MultipeerViewModel()
     
     var body: some View {
         NavigationStack {
@@ -51,9 +51,9 @@ struct ARSceneView: View {
                 
                 VStack {
                     HStack {
-                        ConnectionStatusBadge(
-                            status: multipeerManager.connectionStatus,
-                            peerCount: multipeerManager.connectedPeerCount
+                        MultipeerStatusBadge(
+                            status: multipeerViewModel.connectionStatus,
+                            peerCount: multipeerViewModel.connectedPeerCount
                         )
                         .padding(.leading, 16)
                         Spacer()
@@ -217,62 +217,6 @@ struct ARSceneView: View {
                 Text("위치는 한 번 설정된 이후 수정할 수 없습니다.")
             }
         }
-    }
-}
-
-struct ConnectionStatusBadge: View {
-    let status: MultipeerConnectionStatus
-    let peerCount: Int
-    
-    private var tintColor: Color {
-        switch status {
-        case .connected:
-            return .green
-        case .searching:
-            return .yellow
-        case .unavailable:
-            return .gray
-        }
-    }
-    
-    private var title: String {
-        switch status {
-        case .connected:
-            return peerCount > 1 ? "\(peerCount)명 연결됨" : "연결됨"
-        case .searching:
-            return "탐색 중"
-        case .unavailable:
-            return "혼자 보기"
-        }
-    }
-    
-    var body: some View {
-        HStack(spacing: 8) {
-            ZStack(alignment: .topTrailing) {
-                Image(systemName: "person.line.dotted.person")
-                    .font(.system(size: 17, weight: .semibold))
-                    .foregroundStyle(.primary)
-                
-                Circle()
-                    .fill(tintColor)
-                    .frame(width: 8, height: 8)
-                    .overlay {
-                        Circle()
-                            .stroke(.white.opacity(0.9), lineWidth: 1)
-                    }
-                    .offset(x: 4, y: -4)
-            }
-            .frame(width: 24, height: 24)
-            
-            Text(title)
-                .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(.primary)
-                .lineLimit(1)
-        }
-        .padding(.horizontal, 12)
-        .frame(height: 36)
-        .glassEffect(.regular, in: Capsule())
-        .accessibilityLabel("멀티피어 연결 상태 \(title)")
     }
 }
 

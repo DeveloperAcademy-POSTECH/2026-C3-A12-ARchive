@@ -6,7 +6,7 @@ extension ARManager {
     
     // MARK: - 📡 네트워크 동기화
     func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
-        MultipeerManager.shared.sendCollaborationData(data)
+        ARCollaborationSyncController.shared.send(data)
     }
     
     func receiveCollaborationData(_ collaborationData: ARSession.CollaborationData) {

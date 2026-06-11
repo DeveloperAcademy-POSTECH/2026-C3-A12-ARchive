@@ -1,17 +1,11 @@
 // MultipeerManager.swift
 import MultipeerConnectivity
 import ARKit
-import SwiftUI
-internal import Combine
+import UIKit
 
-enum MultipeerConnectionStatus {
-    case connected
-    case searching
-    case unavailable
-}
-
-@Observable
-class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
+final class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
+    
+    typealias ConnectionStateHandler = (MultipeerConnectionStatus, Int) -> Void
     
     static let shared = MultipeerManager()
     private var lastEmptyPeerLogTime: Date = Date.distantPast
@@ -20,6 +14,7 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
     private let sendQueue = DispatchQueue(label: "com.archive.multipeer.send")
     private var nearbyPeerIDs = Set<MCPeerID>()
     private var connectingPeerIDs = Set<MCPeerID>()
+    private var connectionStateHandlers: [UUID: ConnectionStateHandler] = [:]
     private let serviceType = "ar-collab"
     private let myPeerId = MCPeerID(displayName: UIDevice.current.name)
     
@@ -46,6 +41,18 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
     }
     
     // MARK: - 🚀 전송 로직 (공간 지도 & 사진)
+    @discardableResult
+    func observeConnectionState(_ handler: @escaping ConnectionStateHandler) -> UUID {
+        let id = UUID()
+        connectionStateHandlers[id] = handler
+        handler(connectionStatus, connectedPeerCount)
+        return id
+    }
+    
+    func removeConnectionStateObserver(_ id: UUID) {
+        connectionStateHandlers.removeValue(forKey: id)
+    }
+    
     func sendCollaborationData(_ collaborationData: ARSession.CollaborationData) {
         let isCritical = collaborationData.priority == .critical
         
@@ -122,7 +129,7 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
             do {
                 if let collaborationData = try NSKeyedUnarchiver.unarchivedObject(ofClass: ARSession.CollaborationData.self, from: data) {
                     DispatchQueue.main.async {
-                        ARManager.shared.receiveCollaborationData(collaborationData)
+                        ARCollaborationSyncController.shared.receive(collaborationData)
                     }
                 } else {
                     print("⚠️ [Multipeer] 압축은 풀렸지만 CollaborationData 포맷이 아닙니다.")
@@ -184,6 +191,14 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
             connectionStatus = .searching
         } else {
             connectionStatus = .unavailable
+        }
+        
+        notifyConnectionStateChanged()
+    }
+    
+    private func notifyConnectionStateChanged() {
+        connectionStateHandlers.values.forEach { handler in
+            handler(connectionStatus, connectedPeerCount)
         }
     }
 }

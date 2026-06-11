@@ -64,7 +64,7 @@ struct ARViewContainer: UIViewRepresentable {
         }
         
         func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
-            MultipeerManager.shared.sendCollaborationData(data)
+            ARCollaborationSyncController.shared.send(data)
         }
         
         // TODO: - SwiftData ARRecordModel을 기존 PostItModel 흐름으로 변환
