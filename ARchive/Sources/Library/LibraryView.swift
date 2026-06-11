@@ -87,14 +87,12 @@ struct LibraryView: View {
                         
                     Button("사진"){
                         isPhotoTab = true
-                        // TODO: - Polaroid 탭 전환 시 선택 index 초기화
                         centerIndex = polaroidRecords.isEmpty ? nil : 0
                     }.font(.title2)
                     .buttonStyle(.glassProminent)
                     .tint(isPhotoTab ? .gray : .primary)
                     .onTapGesture {
                         isPhotoTab=true
-                        // TODO: - Polaroid 탭 전환 시 선택 index 초기화
                         centerIndex = polaroidRecords.isEmpty ? nil : 0
                     }                 }
                 .padding(.bottom, 10)
@@ -202,8 +200,7 @@ struct LibraryView: View {
                                 ? (proxy.size.height / 2-(contentActiveHeight/2))
                                 : (proxy.size.width / 2-(contentActiveWidth/2))
                             )
-                            //햅틱
-                            .sensoryFeedback(.selection,trigger: centerIndex)
+                            .sensoryFeedback(.impact(weight: .heavy, intensity: 1.0),trigger: centerIndex)
                         }
                         .offset(
                             x: !isPhotoTab ? 0 : 45,
