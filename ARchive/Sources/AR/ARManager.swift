@@ -5,18 +5,22 @@
 //  Created by 김나영 on 6/1/26.
 //
 
-
 import RealityKit
 import ARKit
 import UIKit
 import simd
+
 
 @MainActor
 class ARManager: NSObject, ARSessionDelegate {
     static let shared = ARManager()
     weak var arView: ARView?
     
-    var renderedAnchorIDs = Set<UUID>() 
+    var renderedAnchorIDs = Set<UUID>()
+    
+    var placedAnchors: [UUID: AnchorEntity] = [:]       // ← 카린 추가 (그룹화용)
+    var placedItems: [PlacedItem] = []              // ← 카린 추가 (추적용)
+    var groups: [ItemGroup] = []                    // ← 카린 추가 (그룹 보관용)
     
     func getTransform(at screenPoint: CGPoint) -> simd_float4x4? {
         guard let arView = arView else { return nil }
@@ -46,6 +50,8 @@ class ARManager: NSObject, ARSessionDelegate {
         anchor.addChild(postItEntity)
         arView.scene.addAnchor(anchor)
         
+        placedAnchors[arAnchor.identifier] = anchor // ← 카린 추가, anchorID로 찾을 수 있게 보관
+        
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
         
@@ -63,6 +69,9 @@ class ARManager: NSObject, ARSessionDelegate {
         let anchor = AnchorEntity(anchor: arAnchor)
         anchor.addChild(postItEntity)
         arView.scene.addAnchor(anchor)
+        
+        placedAnchors[arAnchor.identifier] = anchor     // ← 카린 추가
+        registerPlacedItem(anchorID: arAnchor.identifier, transform: arAnchor.transform)  // ← 카린 추가
     }
     
     // TODO: - 저장된 transform으로 PostIt Entity fallback 복원
@@ -89,6 +98,9 @@ class ARManager: NSObject, ARSessionDelegate {
         let anchor = AnchorEntity(anchor: arAnchor)
         anchor.addChild(polaroidEntity)
         arView.scene.addAnchor(anchor)
+        
+        placedAnchors[arAnchor.identifier] = anchor     // ← 카린 추가
+        registerPlacedItem(anchorID: arAnchor.identifier, transform: arAnchor.transform)  // ← 카린 추가
     }
     
     // TODO: - 저장된 transform으로 Polaroid Entity fallback 복원
@@ -133,6 +145,8 @@ class ARManager: NSObject, ARSessionDelegate {
         let anchor = AnchorEntity(anchor: arAnchor)
         anchor.addChild(polaroidEntity)
         arView.scene.addAnchor(anchor)
+        
+        placedAnchors[arAnchor.identifier] = anchor   // ← 카린 추가
         
         let generator = UIImpactFeedbackGenerator(style: .medium)
         generator.impactOccurred()
@@ -190,5 +204,121 @@ class ARManager: NSObject, ARSessionDelegate {
         }
         
         return false // 빈 공간
+    }
+}
+
+// 이 아래 모두 <- 카린 추가
+extension ARManager {
+
+    private static let groupRadius: Float = 0.5   // 50cm
+
+    // 포스트잇/폴라로이드 배치 시 호출 — 추적 시작
+    func registerPlacedItem(anchorID: UUID, transform: simd_float4x4) {
+        // 이미 등록된 anchorID면 무시 (중복 방지)
+            if placedItems.contains(where: { $0.anchorID == anchorID }) {
+                return
+            }
+        
+        let item = PlacedItem(anchorID: anchorID, transform: transform)
+        placedItems.append(item)
+        print("📍 항목 등록됨 (총 \(placedItems.count)개)")
+    }
+
+    func checkAllReady() {
+        // 아직 안 묶인 항목들만 대상
+        let active = placedItems.filter { !$0.isGrouped }
+        guard let base = active.first else {
+            print("🔍 active 없음")
+            return
+        }
+
+        let group = active.filter { item in
+            simd_distance(base.worldPosition, item.worldPosition) <= ARManager.groupRadius
+        }
+        print("🔍 active:\(active.count) group:\(group.count) ready:\(group.filter{$0.isReady}.count)")  // ← 추가
+
+        guard group.count >= 2, group.allSatisfy({ $0.isReady }) else { return }
+        
+        print("✅ 묶기 실행")                                  // ← 추가
+        groupNearby(group)
+    }
+
+    func groupNearby(_ group: [PlacedItem]) {
+        guard let arView = arView else { return }
+
+        // 1) 묶일 항목들을 모두 숨김 (anchorID로 앵커를 찾아 화면에서 제거)
+        for item in group {
+            item.isGrouped = true
+            if let anchor = placedAnchors[item.anchorID] {
+                anchor.removeFromParent() // 화면에서 숨김 (보관은 유지)
+            }
+        }
+
+        // 2) 묶음의 정중앙 계산
+        var sum = SIMD3<Float>(0, 0, 0)
+        for item in group { sum += item.worldPosition }
+        let center = sum / Float(group.count)
+
+        // 3) 중앙에 구체 생성 (재활용)
+        let sphere = ModelEntity(
+            mesh: .generateSphere(radius: 0.03),
+            materials: [SimpleMaterial(color: .white.withAlphaComponent(0.5), isMetallic: true)]
+        )
+        sphere.generateCollisionShapes(recursive: false)
+
+        let anchor = AnchorEntity(world: center)
+        anchor.addChild(sphere)
+        arView.scene.addAnchor(anchor)
+
+        // ── 둥둥 애니메이션 (재활용) ──
+        let floatFrames: [Transform] = [
+            Transform(translation: [0, 0.04, 0]),
+            Transform(translation: [0, 0.08, 0]),
+            Transform(translation: [0, 0.04, 0])
+        ]
+        let floatAnim = SampledAnimation(frames: floatFrames, frameInterval: 1.5, bindTarget: .transform)
+        if let animation = try? AnimationResource.generate(with: floatAnim.repeatingForever()) {
+            sphere.playAnimation(animation)
+        }
+
+        // 4) 그룹 정보 보관
+        let groupObj = ItemGroup(members: group, anchor: anchor)
+        groups.append(groupObj)
+    }
+
+    func ungroupIfTapped(_ entity: Entity) -> Bool {
+        for group in groups {
+            if belongs(entity, to: group.anchor) {
+                ungroup(group)
+                return true
+            }
+        }
+        return false
+    }
+
+    private func belongs(_ entity: Entity, to anchor: AnchorEntity) -> Bool {
+        var current: Entity? = entity
+        while let e = current {
+            if e == anchor { return true }
+            current = e.parent
+        }
+        return false
+    }
+
+    private func ungroup(_ group: ItemGroup) {
+        // 1) 구체 제거
+        group.anchor.removeFromParent()
+
+        // 2) 숨겼던 항목들을 화면에 다시 추가
+        for item in group.members {
+            item.isGrouped = false
+            item.restartTimer()                       // ← 추가: 5초 타이머 다시 시작
+            if let anchor = placedAnchors[item.anchorID] {
+                arView?.scene.addAnchor(anchor)   // 보관해둔 앵커를 다시 표시
+            }
+        }
+
+        // 3) 그룹 목록에서 제거
+        groups.removeAll { $0 === group }
     }
 }

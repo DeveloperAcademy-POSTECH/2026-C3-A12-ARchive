@@ -90,6 +90,9 @@ class ARSceneViewModel {
             if let postItData = pendingPostItModel {
                 let anchorID = ARManager.shared.placePostIt(at: transform, model: postItData)
                 if let anchorID {
+                    
+                    ARManager.shared.registerPlacedItem(anchorID: anchorID, transform: transform)  // ← 카린 추가
+                    
                     if let modelContext {
                         // PostIt 배치 저장 확인용 로그
                         print("[PostIt] 배치 확정 anchorID: \(anchorID), spaceID: \(spaceID), text: \(postItData.text)")
@@ -127,6 +130,9 @@ class ARSceneViewModel {
 //                ARManager.shared.placePolaroid(at: transform, model: polaroidData) // TODO: 아래 placePolaroid 호출과 중복 배치되어 필요 없어서 주석처리
                 let anchorID = ARManager.shared.placePolaroid(at: transform, model: polaroidData)
                 if let anchorID {
+                    
+                    ARManager.shared.registerPlacedItem(anchorID: anchorID, transform: transform)  // ← 카린 추가
+                    
                     if let modelContext {
                         // Polaroid 배치 저장 확인용 로그
                         print("[Polaroid] 배치 확정 anchorID: \(anchorID), spaceID: \(spaceID), text: \(polaroidData.text)")
