@@ -51,7 +51,7 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
         
         sendQueue.async { [weak self] in
             guard let self else { return }
-            let now = Date().timeIntervalSinceReferenceDate
+            let now = CACurrentMediaTime()
             
             if !isCritical {
                 guard now - self.lastCollaborationSendTime >= self.collaborationSendInterval else { return }

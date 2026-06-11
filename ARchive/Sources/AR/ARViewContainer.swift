@@ -38,6 +38,9 @@ struct ARViewContainer: UIViewRepresentable {
         }
         
         func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
+            Task { @MainActor in
+                ARManager.shared.session(session, didAdd: anchors)
+            }
             for anchor in anchors {
                 guard !restoredAnchorIDs.contains(anchor.identifier),
                       let record = postItRecords.first(where: { $0.anchorID == anchor.identifier }),
@@ -57,10 +60,7 @@ struct ARViewContainer: UIViewRepresentable {
                     }
                 }
             }
-            Task { @MainActor in
-                // TODO: - 복원용 Coordinator가 delegate를 유지하면서 기존 Multipeer 앵커 처리도 ARManager로 전달
-                ARManager.shared.session(session, didAdd: anchors)
-            }
+
         }
         
         func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
@@ -170,8 +170,7 @@ struct ARViewContainer: UIViewRepresentable {
             configuration.frameSemantics.insert(.personSegmentation)
         }
         
-//        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
-        let runOptions: ARSession.RunOptions = [] // 특징점 리셋하지 않고 그대로 저장
+        let runOptions: ARSession.RunOptions = [.resetTracking, .removeExistingAnchors]
         arView.session.run(configuration, options: runOptions)
     }
     
