@@ -242,7 +242,10 @@ struct LibraryView: View {
             
             //포스트잇,폴라로이드 수정
             if toEditView && !currentRecords.isEmpty {
-                EditView(toEditView: $toEditView, record: currentRecords[currentContentIndex])
+                EditView(toEditView: $toEditView, record: currentRecords[currentContentIndex]) {
+                    // TODO: - EditView에서 ARRecordModel 삭제 후 Library SwiftData 목록 다시 조회
+                    loadSavedPostIts()
+                }
                     .transition(.asymmetric(
                         insertion: .scale(scale: 0.94).combined(with: .opacity),
                         removal: .scale(scale: 0.98).combined(with: .opacity)
@@ -396,7 +399,7 @@ struct LibraryView: View {
         case 1:
             return 0.68
         case 2:
-            return 0.44
+            return 0.55
         case 3:
             return 0.28
         default:

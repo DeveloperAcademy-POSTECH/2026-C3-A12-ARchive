@@ -17,13 +17,16 @@ struct EditView: View {
     @FocusState private var isInputActive: Bool
     @Binding var toEditView: Bool
     let record: ARRecordModel
+    // TODO: - ARRecord 삭제 후 Library 목록을 다시 불러오기 위한 콜백
+    let onDelete: () -> Void
     
     // TODO: - 현재 EditView에서 matchedGeometryEffect를 사용하지 않아 Namespace 변수 주석처리
     // var animation: Namespace.ID
     
-    init(toEditView: Binding<Bool>, record: ARRecordModel) {
+    init(toEditView: Binding<Bool>, record: ARRecordModel, onDelete: @escaping () -> Void = {}) {
         self._toEditView = toEditView
         self.record = record
+        self.onDelete = onDelete
         // TODO: - 현재 EditView에서 animation Namespace를 사용하지 않아 할당 코드 주석처리
         // self.animation = animation
         // ✨ 포스트잇/폴라로이드 구분 없이 텍스트 추출해서 초기화
@@ -137,8 +140,8 @@ struct EditView: View {
                             Label("수정하기", systemImage: "pencil")
                         }
                         Button(role: .destructive) {
-                            // 삭제 로직
-                            closeView()
+                            // TODO: - Library에서만 숨기지 않고 SwiftData의 ARRecordModel 자체를 삭제
+                            deleteRecord()
                         } label: {
                             Label("삭제하기", systemImage: "trash")
                         }
@@ -209,5 +212,12 @@ struct EditView: View {
         record.updatedAt = Date()
         DataManager.shared.save(context: modelContext)
         print("[Library] 기록 수정 저장 완료 recordID: \(record.id)")
+    }
+    
+    // TODO: - 선택한 기록을 SwiftData에서 삭제하고 Library 목록 갱신
+    private func deleteRecord() {
+        DataManager.shared.deleteARRecord(record, context: modelContext)
+        onDelete()
+        closeView()
     }
 }
