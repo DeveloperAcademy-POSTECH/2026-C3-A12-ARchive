@@ -18,13 +18,14 @@ struct EditView: View {
     @Binding var toEditView: Bool
     let record: ARRecordModel
     
-    // 부모뷰의 네임스페이스를 전달받는 변수
-    var animation: Namespace.ID
+    // TODO: - 현재 EditView에서 matchedGeometryEffect를 사용하지 않아 Namespace 변수 주석처리
+    // var animation: Namespace.ID
     
-    init(toEditView: Binding<Bool>, record: ARRecordModel, animation: Namespace.ID) {
+    init(toEditView: Binding<Bool>, record: ARRecordModel) {
         self._toEditView = toEditView
         self.record = record
-        self.animation = animation
+        // TODO: - 현재 EditView에서 animation Namespace를 사용하지 않아 할당 코드 주석처리
+        // self.animation = animation
         // ✨ 포스트잇/폴라로이드 구분 없이 텍스트 추출해서 초기화
         self._editableText = State(initialValue: Self.extractText(from: record))
     }
@@ -73,6 +74,9 @@ struct EditView: View {
                         TextEditor(text: $editableText)
                             .font(.title2.bold())
                             .foregroundColor(textColor)
+                            // TODO: - EditView 텍스트 입력이 카드의 왼쪽 위에서 시작되도록 전체 영역 사용
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .multilineTextAlignment(.leading)
                             .padding(20)
                             .scrollContentBackground(.hidden)
                             .focused($isInputActive)
@@ -80,6 +84,9 @@ struct EditView: View {
                         Text(editableText)
                             .font(.title2.bold())
                             .foregroundColor(textColor)
+                            // TODO: - EditView 텍스트 표시가 가운데가 아니라 왼쪽 위에서 시작되도록 정렬
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                            .multilineTextAlignment(.leading)
                             .padding(28)
                     }
                 }

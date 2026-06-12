@@ -21,8 +21,8 @@ struct LibraryView: View {
     var currentContentIndex: Int { min(centerIndex ?? 0, max(currentRecords.count - 1, 0)) }
     @State private var centerIndex: Int? = 0
     
-    //for GeomeryEffect
-    @Namespace private var animation
+    // TODO: - EditView에서 matchedGeometryEffect를 사용하지 않아 현재는 Namespace 전달 불필요
+    // @Namespace private var animation
     @State private var postItRecords: [ARRecordModel] = []
     // TODO: - Library 사진 탭에 표시할 SwiftData Polaroid 기록
     @State private var polaroidRecords: [ARRecordModel] = []
@@ -32,10 +32,10 @@ struct LibraryView: View {
         let contentActiveWidth: CGFloat = 150   // 중앙 큰 네모 너비
         let contentActiveHeight: CGFloat = 150  // 중앙 큰 네모 높이
     
-        let h_InactiveWidth: CGFloat = 3  // 주변 작은 네모 너비 (서 있는 작대기)
+        let h_InactiveWidth: CGFloat = 2  // 주변 작은 네모 너비 (서 있는 작대기)
         let h_InactiveHeight: CGFloat = 60 // 주변 작은 네모 높이
         let v_InactiveWidth: CGFloat = 80  // 주변 작은 네모 너비 (누운 작대기)
-        let v_InactiveHeight: CGFloat = 3 // 주변 작은 네모 높이
+        let v_InactiveHeight: CGFloat = 2 // 주변 작은 네모 높이
     
     init() {
         // TODO: - 실제 앱에서는 SwiftData에서 기록을 조회하기 위해 Preview 모드를 끔
@@ -65,30 +65,41 @@ struct LibraryView: View {
                     .padding(.bottom,30)
                 
                 //MARK: 1.2 상단 카테고리 탭
-                HStack(spacing: 16){
-                    Button("포스트잇"){
+                HStack(spacing: 48){
+                    Button{
                         isPhotoTab = false
-                        // TODO: - PostIt 탭 전환 시 선택 index 초기화
                         centerIndex = postItRecords.isEmpty ? nil : 0
-                    }.font(.title2)
-                    .buttonStyle(.glassProminent)
-                    .tint(isPhotoTab ? .primary : .gray)
-                    .onTapGesture{
-                        isPhotoTab=false
-                        // TODO: - PostIt 탭 전환 시 선택 index 초기화
-                        centerIndex = postItRecords.isEmpty ? nil : 0
+                    } label: {
+                        VStack(spacing: 12) {
+                            Text("포스트잇")
+                                .font(.title2)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(isPhotoTab ? .gray : .white)
+                
+                            Rectangle()
+                                .fill(isPhotoTab ? Color.clear : Color.white)
+                                .frame(width: 100, height: 3)
+                        }
                     }
+                    .buttonStyle(.plain)
                         
-                    Button("사진"){
+                    Button{
                         isPhotoTab = true
                         centerIndex = polaroidRecords.isEmpty ? nil : 0
-                    }.font(.title2)
-                    .buttonStyle(.glassProminent)
-                    .tint(isPhotoTab ? .gray : .primary)
-                    .onTapGesture {
-                        isPhotoTab=true
-                        centerIndex = polaroidRecords.isEmpty ? nil : 0
-                    }                 }
+                    } label: {
+                        VStack(spacing: 12) {
+                            Text("사진")
+                                .font(.title2)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(isPhotoTab ? .white : .gray)
+                            
+                            Rectangle()
+                                .fill(isPhotoTab ? Color.white : Color.clear)
+                                .frame(width: 100, height: 3)
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
                 .padding(.bottom, 10)
                 
                 //MARK: 1.3 컨텐츠
@@ -112,8 +123,8 @@ struct LibraryView: View {
                             ScrollView(isPhotoTab ? .vertical : .horizontal,showsIndicators: false)
                             {
                                 let dynamicLayout = isPhotoTab
-                                ? AnyLayout(VStackLayout(alignment:.trailing,spacing:16))
-                                : AnyLayout(HStackLayout(alignment:.bottom,spacing:16))
+                                ? AnyLayout(VStackLayout(alignment:.trailing,spacing:9))
+                                : AnyLayout(HStackLayout(alignment:.bottom,spacing:9))
                                 
                                 dynamicLayout{
                                     ForEach(0..<currentRecords.count,id: \.self){
@@ -149,18 +160,18 @@ struct LibraryView: View {
                                                 } else {
                                                     RoundedRectangle(cornerRadius: 6)
                                                         .fill(Color.gray)
-                                                        // TODO: 원근감 적용
                                                         .opacity(inactiveBarOpacity)
                                                 }
                                             } else {
                                                 RoundedRectangle(cornerRadius: isCenter ? 12 : 6)
-                                                    .fill(isCenter ? makeRecordBackgroundColor(postItModel: postItModel, polaroidModel: polaroidModel) : Color.gray)
+                                                    .fill(isCenter ? makeRecordBackgroundColor(postItModel: postItModel) : Color.gray)
                                                     // TODO: - 선택되지 않은 PostIt 막대도 중앙에서 멀어질수록 연하게 표시
                                                     .opacity(isCenter ? 1 : inactiveBarOpacity)
                                             }
                                             
-                                            if !isPhotoTab, isCenter {
-                                            }
+                                            // TODO: - 현재 별도 중앙 PostIt 오버레이를 사용하지 않아 빈 블록 주석처리
+                                            // if !isPhotoTab, isCenter {
+                                            // }
                                         }
                                         //.matchedGeometryEffect(id: "postit", in: animation)
                                         .frame(
@@ -174,8 +185,9 @@ struct LibraryView: View {
                                         .clipShape(RoundedRectangle(cornerRadius: isCenter ? 12 : 6))
                                     
                                         .onTapGesture {
-                                        
+                                            withAnimation(.spring(response: 0.55, dampingFraction: 0.86, blendDuration: 0.12)) {
                                                 toEditView = true //editview
+                                            }
                                         }
                                         .animation(.spring(response: 0.9,dampingFraction: 0.8,blendDuration:0.5),value:isCenter)
                                         .id(index)
@@ -202,9 +214,11 @@ struct LibraryView: View {
                         
                         VStack(alignment: isPhotoTab ? .trailing : .center){
                             Text(makeCurrentContentTitle(from: currentRecords[currentContentIndex]))
-                                .font(.largeTitle)
+                                .font(.title)
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(isPhotoTab ? .trailing : .center)
+                                // TODO: - PostIt 최대 3줄까지 표시
+                                .lineLimit(isPhotoTab ? 1 : 3)
                                 .padding(.bottom,10)
                             Text(currentRecords[currentContentIndex].createdAt.formatted(date: .numeric, time: .omitted))
                                 .font(.headline)
@@ -221,7 +235,6 @@ struct LibraryView: View {
                         .animation(.spring(response: 0.8,dampingFraction:0.8 ,blendDuration:0.6),value: isPhotoTab)
                     }
                 }
-                //MARK: 1.5 하단 네비게이션 탭바 자리
                 Spacer()
                     .frame(height: 70)
             } //vstack end
@@ -229,7 +242,12 @@ struct LibraryView: View {
             
             //포스트잇,폴라로이드 수정
             if toEditView && !currentRecords.isEmpty {
-                EditView(toEditView: $toEditView, record: currentRecords[currentContentIndex], animation: animation)
+                EditView(toEditView: $toEditView, record: currentRecords[currentContentIndex])
+                    .transition(.asymmetric(
+                        insertion: .scale(scale: 0.94).combined(with: .opacity),
+                        removal: .scale(scale: 0.98).combined(with: .opacity)
+                    ))
+                    .zIndex(2)
             }
         }
         .onAppear {
@@ -323,18 +341,32 @@ struct LibraryView: View {
         
         switch content {
         case .postIt(let text, _):
-            return makeContentTitle(from: text)
+            // TODO: - PostIt은 내용이 길어도 Library에서 전체 내용을 줄바꿈으로 표시
+            return makePostItContentTitle(from: text)
         case .polaroid(let text, _):
             return makeContentTitle(from: text)
         }
     }
     
-    // TODO: - 저장된 PostIt 본문에서 Library 제목 생성
+    // TODO: - 저장된 PostIt 본문 전체를 Library 제목으로 표시
+    private func makePostItContentTitle(from text: String) -> String {
+        let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedText.isEmpty else { return "" }
+        
+        return trimmedText
+    }
+    
+    // TODO: - 저장된 PostIt/Polaroid 본문에서 Library 제목 생성
     private func makeContentTitle(from text: String) -> String {
         let trimmedText = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedText.isEmpty else { return "" }
         
-        return String(trimmedText.prefix(10))
+        // TODO: - Library에 표시되는 글자는 10자로 제한하고 초과 시 줄임 표시 추가
+        if trimmedText.count > 10 {
+            return "\(String(trimmedText.prefix(10))).."
+        }
+        
+        return trimmedText
     }
     
     // TODO: - SwiftData에 저장된 colorName을 Library 표시용 Color로 변환
@@ -343,14 +375,9 @@ struct LibraryView: View {
         return postItColor.color
     }
     
-    // TODO: - SwiftData에 저장된 colorName을 Library 선택 PostIt 텍스트색으로 변환
-    private func makePostItTextColor(from colorName: String) -> Color {
-        guard let postItColor = PostItColor(rawValue: colorName) else { return PostItColor.yellow.textColor }
-        return postItColor.textColor
-    }
     
     // TODO: - 선택된 Library 기록의 배경색을 PostIt/Polaroid 타입에 맞게 표시
-    private func makeRecordBackgroundColor(postItModel: PostItModel, polaroidModel: PolaroidModel?) -> Color {
+    private func makeRecordBackgroundColor(postItModel: PostItModel) -> Color {
         if isPhotoTab {
             // TODO: - Polaroid 스크롤 시 사진 뒤의 흰 배경이 함께 움직이지 않도록 투명 처리
             return .clear
@@ -358,7 +385,7 @@ struct LibraryView: View {
         return makePostItColor(from: postItModel.colorName)
     }
     
-    // TODO: - Library 막대 원근감을 위해 선택 index와의 거리에 따라 투명도 계산
+    // TODO: - Library 막대 원근감을 위해 선택 index와의 거리에 따른 투명도
     private func makeInactiveBarOpacity(index: Int) -> Double {
         guard let centerIndex else { return 0.35 }
         
@@ -367,20 +394,20 @@ struct LibraryView: View {
         case 0:
             return 1
         case 1:
-            return 0.75
+            return 0.68
         case 2:
-            return 0.55
+            return 0.44
         case 3:
-            return 0.38
+            return 0.28
         default:
-            return 0.22
+            return 0.14
         }
     }
 }
 
 #Preview {
     // TODO: - Library 애니메이션 확인용 PostIt/Polaroid 예시 데이터
-    let postItRecords = (0..<10).map { index in
+    let postItRecords = (0..<30).map { index in
         ARRecordModel(
             nickName: "euno",
             content: .postIt(
@@ -394,7 +421,7 @@ struct LibraryView: View {
     }
     
     // TODO: - Library 사진 탭 애니메이션 확인용 Polaroid 예시 데이터
-    let polaroidRecords = (0..<10).map { index in
+    let polaroidRecords = (0..<30).map { index in
         ARRecordModel(
             nickName: "euno",
             content: .polaroid(
