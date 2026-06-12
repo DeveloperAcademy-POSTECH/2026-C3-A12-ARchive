@@ -51,10 +51,13 @@ struct ARSceneView: View {
                 VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()
+                        /* 리셋버튼 숨김 처리
+                         
                         CircleButton(systemName: "arrow.counterclockwise") {
                             // 테스트용 ARWorldMap 초기화 버튼
                             viewModel.resetCurrentWorldMapForTest()
                         }
+                         */
                         .padding(.trailing, 4)
                         
 //                        CircleButton(systemName: "line.3.horizontal.decrease") {

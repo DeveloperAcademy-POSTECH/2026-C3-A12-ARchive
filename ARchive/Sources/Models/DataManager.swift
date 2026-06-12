@@ -34,6 +34,15 @@ class DataManager {
         print("[SwiftData] ARRecord 저장 완료 recordID: \(record.id)")
     }
     
+    // TODO: - Library EditView에서 선택한 ARRecordModel을 SwiftData에서 삭제
+    func deleteARRecord(_ record: ARRecordModel, context: ModelContext){
+        // SwiftData 삭제 흐름 확인용 로그
+        print("[SwiftData] ARRecord 삭제 시작 recordID: \(record.id), anchorID: \(record.anchorID)")
+        context.delete(record)
+        save(context: context)
+        print("[SwiftData] ARRecord 삭제 완료")
+    }
+    
     // TODO: - SwiftData 저장을 위한 ARSpaceModel 저장
     func saveARSpace(_ space: ARSpaceModel, context: ModelContext){
         // SwiftData 공간 저장 확인용 로그
