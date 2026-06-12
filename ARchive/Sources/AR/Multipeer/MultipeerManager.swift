@@ -1,20 +1,28 @@
 // MultipeerManager.swift
 import MultipeerConnectivity
 import ARKit
-import SwiftUI
-internal import Combine
+import UIKit
 
-@Observable
-class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
+final class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
+    
+    typealias ConnectionStateHandler = (MultipeerConnectionStatus, Int) -> Void
     
     static let shared = MultipeerManager()
     private var lastEmptyPeerLogTime: Date = Date.distantPast
+    private var lastCollaborationSendTime: TimeInterval = 0
+    private let collaborationSendInterval: TimeInterval = 1.0 / 20.0
+    private let sendQueue = DispatchQueue(label: "com.archive.multipeer.send")
+    private var nearbyPeerIDs = Set<MCPeerID>()
+    private var connectingPeerIDs = Set<MCPeerID>()
+    private var connectionStateHandlers: [UUID: ConnectionStateHandler] = [:]
     private let serviceType = "ar-collab"
     private let myPeerId = MCPeerID(displayName: UIDevice.current.name)
     
     var session: MCSession!
     private var advertiser: MCNearbyServiceAdvertiser!
     private var browser: MCNearbyServiceBrowser!
+    var connectionStatus: MultipeerConnectionStatus = .unavailable
+    var connectedPeerCount: Int = 0
     
     var connectedPeers: [MCPeerID] { session.connectedPeers }
 
@@ -33,6 +41,35 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
     }
     
     // MARK: - 🚀 전송 로직 (공간 지도 & 사진)
+    @discardableResult
+    func observeConnectionState(_ handler: @escaping ConnectionStateHandler) -> UUID {
+        let id = UUID()
+        connectionStateHandlers[id] = handler
+        handler(connectionStatus, connectedPeerCount)
+        return id
+    }
+    
+    func removeConnectionStateObserver(_ id: UUID) {
+        connectionStateHandlers.removeValue(forKey: id)
+    }
+    
+    func sendCollaborationData(_ collaborationData: ARSession.CollaborationData) {
+        let isCritical = collaborationData.priority == .critical
+        
+        sendQueue.async { [weak self] in
+            guard let self else { return }
+            let now = CACurrentMediaTime()
+            
+            if !isCritical {
+                guard now - self.lastCollaborationSendTime >= self.collaborationSendInterval else { return }
+                self.lastCollaborationSendTime = now
+            }
+            
+            guard let encodedData = try? NSKeyedArchiver.archivedData(withRootObject: collaborationData, requiringSecureCoding: true) else { return }
+            self.sendData(encodedData, reliably: isCritical)
+        }
+    }
+    
     func sendData(_ data: Data, reliably: Bool = true) {
         guard !session.connectedPeers.isEmpty else {
             let now = Date()
@@ -56,40 +93,43 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
     
     // 갤러리 사진을 압축해서 데이터로 쏘는 전용 함수
     func sendImage(_ image: UIImage, withID imageID: String) {
-        guard let imageData = image.jpegData(compressionQuality: 0.4) else { return }
-        
-        let payload = ImagePayload(imageID: imageID, imageData: imageData)
-        guard let encoded = try? JSONEncoder().encode(payload) else { return }
-        
-        var packet = Data("IMAGE:".utf8)
-        packet.append(encoded)
-        
-        sendData(packet, reliably: true)
-        print("📤 [Multipeer] 갤러리 사진 배송 시작! (ID: \(imageID), 용량: \(imageData.count) bytes)")
+        sendQueue.async { [weak self] in
+            guard let self,
+                  let imageData = image.jpegData(compressionQuality: 0.4) else { return }
+            
+            let payload = ImagePayload(imageID: imageID, imageData: imageData)
+            guard let encoded = try? JSONEncoder().encode(payload) else { return }
+            
+            var packet = Data("IMAGE:".utf8)
+            packet.append(encoded)
+            
+            self.sendData(packet, reliably: true)
+            print("📤 [Multipeer] 갤러리 사진 배송 시작! (ID: \(imageID), 용량: \(imageData.count) bytes)")
+        }
     }
     
-    // MARK: - 📥 MCSessionDelegate (수신 로직)
+    //  MCSessionDelegate (수신 로직)
     func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {            
             // 📸 1. 사진 데이터 처리
             if data.starts(with: "IMAGE:".utf8) {
-                let payloadData = data.dropFirst(6)
+                let payloadData = Data(data.dropFirst(6))
                 if let payload = try? JSONDecoder().decode(ImagePayload.self, from: payloadData),
                    let image = UIImage(data: payload.imageData) {
                     DispatchQueue.main.async {
                         ImageSyncManager.shared.receiveSharedImage(image, withID: payload.imageID)
                     }
                 }
-                return // 💡 맞습니다! 사진 처리가 끝났으므로 여기서 함수를 강제 종료(탈출)합니다.
+                return // 사진 처리가 끝났으므로 여기서 함수를 강제 종료(탈출)
             }
             
-        print("📥 [Multipeer] \(peerID.displayName)님으로부터 데이터 수신 완료! (크기: \(data.count) bytes)")
+        if data.count > 50000 {
+            print("📥 [Multipeer] \(peerID.displayName)님으로부터 대형 데이터 수신 완료! (크기: \(data.count) bytes)")
+        }
             
             do {
-                // try? 대신 try를 써서 에러의 진짜 원인을 잡습니다.
                 if let collaborationData = try NSKeyedUnarchiver.unarchivedObject(ofClass: ARSession.CollaborationData.self, from: data) {
-                    print("✅ [Multipeer] 공간 지도 압축 해제 성공! AR 엔진에 주입합니다.")
                     DispatchQueue.main.async {
-                        ARManager.shared.receiveCollaborationData(collaborationData)
+                        ARCollaborationSyncController.shared.receive(collaborationData)
                     }
                 } else {
                     print("⚠️ [Multipeer] 압축은 풀렸지만 CollaborationData 포맷이 아닙니다.")
@@ -104,10 +144,18 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
         DispatchQueue.main.async {
             switch state {
             case .connected:
+                self.connectingPeerIDs.remove(peerID)
+                self.connectedPeerCount = session.connectedPeers.count
+                self.updateConnectionStatus()
                 print("🔗 [Multipeer] \(peerID.displayName)님과 완벽하게 연결되었습니다!")
             case .connecting:
+                self.connectingPeerIDs.insert(peerID)
+                self.updateConnectionStatus()
                 print("⏳ [Multipeer] \(peerID.displayName)님과 연결을 시도 중입니다...")
             case .notConnected:
+                self.connectingPeerIDs.remove(peerID)
+                self.connectedPeerCount = session.connectedPeers.count
+                self.updateConnectionStatus()
                 print("❌ [Multipeer] \(peerID.displayName)님과 연결이 끊어졌습니다.")
                 self.advertiser.startAdvertisingPeer()
                 self.browser.startBrowsingForPeers()
@@ -117,9 +165,40 @@ class MultipeerManager: NSObject, MCSessionDelegate, MCNearbyServiceAdvertiserDe
     }
     
     func advertiser(_ advertiser: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peerID: MCPeerID, withContext context: Data?, invitationHandler: @escaping (Bool, MCSession?) -> Void) { invitationHandler(true, self.session) }
-    func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String : String]?) { browser.invitePeer(peerID, to: session, withContext: nil, timeout: 10) }
-    func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {}
+    func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String : String]?) {
+        DispatchQueue.main.async {
+            self.nearbyPeerIDs.insert(peerID)
+            self.updateConnectionStatus()
+        }
+        browser.invitePeer(peerID, to: session, withContext: nil, timeout: 10)
+    }
+    
+    func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
+        DispatchQueue.main.async {
+            self.nearbyPeerIDs.remove(peerID)
+            self.connectingPeerIDs.remove(peerID)
+            self.updateConnectionStatus()
+        }
+    }
     func session(_ session: MCSession, didReceive stream: InputStream, withName streamName: String, fromPeer peerID: MCPeerID) {}
     func session(_ session: MCSession, didStartReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, with progress: Progress) {}
     func session(_ session: MCSession, didFinishReceivingResourceWithName resourceName: String, fromPeer peerID: MCPeerID, at localURL: URL?, withError error: Error?) {}
+    
+    private func updateConnectionStatus() {
+        if connectedPeerCount > 0 {
+            connectionStatus = .connected
+        } else if !connectingPeerIDs.isEmpty || !nearbyPeerIDs.isEmpty {
+            connectionStatus = .searching
+        } else {
+            connectionStatus = .unavailable
+        }
+        
+        notifyConnectionStateChanged()
+    }
+    
+    private func notifyConnectionStateChanged() {
+        connectionStateHandlers.values.forEach { handler in
+            handler(connectionStatus, connectedPeerCount)
+        }
+    }
 }

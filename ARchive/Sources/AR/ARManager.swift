@@ -38,7 +38,7 @@ class ARManager: NSObject, ARSessionDelegate {
         postItEntity.position = [0, 0.005, 0]
         
         // 💡 멀티피어 상대방에게 보낼 파이프(|) 이름표 생성
-        let anchorName = "postit|\(model.text)|\(model.authorName)|\(model.colorName)"
+        let anchorName = "postit|\(model.text)|\(model.authorName)|\(model.colorName)|\(model.dateString)"
         
         // 실제 ARAnchor identifier를 SwiftData anchorID로 저장
         let arAnchor = ARAnchor(name: anchorName, transform: transform) // 💡 이름표 추가됨
@@ -177,6 +177,7 @@ class ARManager: NSObject, ARSessionDelegate {
         
         // 기존 ARViewContainer의 평면 감지 설정 유지
         configuration.planeDetection = [.horizontal, .vertical]
+        configuration.isCollaborationEnabled = true
         
         if ARWorldTrackingConfiguration.supportsSceneReconstruction(.mesh) {
             configuration.sceneReconstruction = .mesh

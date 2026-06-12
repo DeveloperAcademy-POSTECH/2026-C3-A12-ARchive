@@ -15,6 +15,7 @@ struct ARSceneView: View {
     
     @State var viewModel = ARSceneViewModel()
     @State private var dragOffset: CGSize = .zero
+    @State private var multipeerViewModel = MultipeerViewModel()
     
     var body: some View {
         NavigationStack {
@@ -48,6 +49,19 @@ struct ARSceneView: View {
                     }
                 }
                 
+                VStack {
+                    HStack {
+                        MultipeerStatusBadge(
+                            status: multipeerViewModel.connectionStatus,
+                            peerCount: multipeerViewModel.connectedPeerCount
+                        )
+                        .padding(.leading, 16)
+                        Spacer()
+                    }
+                    Spacer()
+                }
+                .padding(.top, viewModel.isPostItReadyForPlacement || viewModel.isPolaroidReadyForPlacement ? 56 : 12)
+                 
                 VStack(alignment: .trailing, spacing: 12) {
                     HStack {
                         Spacer()

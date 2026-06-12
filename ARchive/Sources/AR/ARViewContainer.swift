@@ -38,6 +38,9 @@ struct ARViewContainer: UIViewRepresentable {
         }
         
         func session(_ session: ARSession, didAdd anchors: [ARAnchor]) {
+            Task { @MainActor in
+                ARManager.shared.session(session, didAdd: anchors)
+            }
             for anchor in anchors {
                 guard !restoredAnchorIDs.contains(anchor.identifier),
                       let record = postItRecords.first(where: { $0.anchorID == anchor.identifier }),
@@ -57,17 +60,11 @@ struct ARViewContainer: UIViewRepresentable {
                     }
                 }
             }
-            Task { @MainActor in
-                // TODO: - 복원용 Coordinator가 delegate를 유지하면서 기존 Multipeer 앵커 처리도 ARManager로 전달
-                ARManager.shared.session(session, didAdd: anchors)
-            }
+
         }
         
         func session(_ session: ARSession, didOutputCollaborationData data: ARSession.CollaborationData) {
-            Task { @MainActor in
-                // TODO: - ARSession delegate 단일 제약 때문에 Multipeer collaboration data를 ARManager로 전달
-                ARManager.shared.session(session, didOutputCollaborationData: data)
-            }
+            ARCollaborationSyncController.shared.send(data)
         }
         
         // TODO: - SwiftData ARRecordModel을 기존 PostItModel 흐름으로 변환
